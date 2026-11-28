@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/build-i18n.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/build-i18n.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

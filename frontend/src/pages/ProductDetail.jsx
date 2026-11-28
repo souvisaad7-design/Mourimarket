@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Gallery from '../components/Gallery.jsx';
 import { FavoriteButton, ProductGrid, discountPercent } from '../components/ProductCard.jsx';
@@ -10,7 +10,6 @@ import MapView from '../components/MapView.jsx';
 import { useGeo } from '../context/LocationContext.jsx';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
 import { useSettings } from '../context/SettingsContext.jsx';
-import { OrderDeliveryButton } from './Delivery.jsx';
 import { AttributeTable } from '../components/Attributes.jsx';
 import { taggedUrl, viewSource } from '../lib/viewSource.js';
 import { rememberView } from '../lib/souk-ai.js';
@@ -20,6 +19,8 @@ import { AuctionBox } from '../components/Auction.jsx';
 import { liteOn, useLite } from '../lib/dataSaver.js';
 import { InspectionReport } from '../components/Inspection.jsx';
 import { useModule } from '../lib/modules.js';
+
+const OrderDeliveryButton = lazy(() => import('./Delivery.jsx').then((m) => ({ default: m.OrderDeliveryButton })));
 
 function ReportModal({ productId, open, onClose }) {
   const { t } = useI18n();
@@ -361,7 +362,7 @@ export default function ProductDetail() {
 
           <AuctionBox product={product} onChange={reload} />
           {product.can_review && <ReviewForm productId={product.id} onDone={reload} />}
-          <OrderDeliveryButton product={product} />
+          <Suspense fallback={null}><OrderDeliveryButton product={product} /></Suspense>
           <ContactBox product={product} />
 
           <div className="card p-4">

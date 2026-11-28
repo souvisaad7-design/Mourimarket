@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { DEFAULT_FOOTER, DEFAULT_HEADER, resolveLink } from '../lib/menus.js';
 import { useI18n } from '../i18n/index.jsx';
-import { LANGS } from '../i18n/messages.js';
+import { LANGS } from '../i18n/langs.js';
 import { InstallPrompt, OfflineBanner, ThemeToggle } from './AppChrome.jsx';
 import { SearchBar } from './SearchBar.jsx';
-import { Avatar, CategoryIcon, Icon, Logo, SiteMark } from './ui.jsx';
-import { AiFab } from '../pages/SoukAI.jsx';
+import { Avatar, CategoryIcon, Icon, Logo, SiteMark , Spinner } from './ui.jsx';
 import { DataSaverToggle } from './DataSaver.jsx';
 import { featureOn } from '../lib/modules.js';
 import { liteOn, setLite } from '../lib/dataSaver.js';
+
+const AiFab = lazy(() => import('../pages/SoukAI.jsx').then((m) => ({ default: m.AiFab })));
 
 function Badge({ n }) {
   if (!n) return null;
@@ -428,7 +429,7 @@ function MaintenanceScreen() {
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const { user } = useApp();
+  const { user, meta } = useApp();
   const { t } = useI18n();
   const { maintenance } = useSettings().settings;
   // Listing pages have their own bottom action bar on phones.
@@ -441,10 +442,10 @@ export default function Layout() {
       <AnnouncementBar />
       <Header />
       <OfflineBanner />
-      <main className={`flex-1 ${onListing ? '' : 'pb-[calc(90px+env(safe-area-inset-bottom))] sm:pb-0'}`}><Outlet /></main>
+      <main className={`flex-1 ${onListing ? '' : 'pb-[calc(90px+env(safe-area-inset-bottom))] sm:pb-0'}`}><Suspense fallback={<Spinner />}><Outlet /></Suspense></main>
       <Footer />
       {!onListing && <MobileTabBar />}
-      <AiFab />
+      {meta?.ai?.enabled && <Suspense fallback={null}><AiFab /></Suspense>}
       <Toast />
       <InstallPrompt />
     </div>

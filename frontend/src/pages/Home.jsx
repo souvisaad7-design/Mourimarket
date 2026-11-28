@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import HeroCarousel from '../components/HeroCarousel.jsx';
 import { PushBanner } from '../components/PushPrompt.jsx';
@@ -9,8 +10,10 @@ import { useSettings } from '../context/SettingsContext.jsx';
 import { useGeo } from '../context/LocationContext.jsx';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
 import { AiPromo, Recommendations } from './SoukAI.jsx';
-import { LiveNowStrip } from './Live.jsx';
 import { EidBanner } from './Eid.jsx';
+
+// Loaded on its own so the live-video code does not slow down the home page.
+const LiveNowStrip = lazy(() => import('./Live.jsx').then((m) => ({ default: m.LiveNowStrip })));
 
 export function CategoryTiles({ categories }) {
   const { tl } = useI18n();
@@ -176,7 +179,7 @@ export default function Home() {
       </section>}
 
       <EidBanner />
-      <LiveNowStrip />
+      <Suspense fallback={null}><LiveNowStrip /></Suspense>
       <AiPromo />
       <Recommendations limit={8} compact />
 

@@ -3410,9 +3410,4 @@ const hs = deepMerge(structuredClone(ar), {
 });
 
 export const messages = { ar, fr, en, hs };
-export const LANGS = [
-  { code: 'ar', label: 'العربية', dir: 'rtl', locale: 'ar-MR' },
-  { code: 'hs', label: 'الحسانية', dir: 'rtl', locale: 'ar-MR', base: 'ar' },
-  { code: 'fr', label: 'Français', dir: 'ltr', locale: 'fr-FR' },
-  { code: 'en', label: 'English', dir: 'ltr', locale: 'en-GB' },
-];
+export { LANGS } from './langs.js';

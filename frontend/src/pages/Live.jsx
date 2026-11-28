@@ -1,7 +1,6 @@
 // Souk Live: live video selling. Lists, the host's form and studio, and the viewer's room.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { put } from '@vercel/blob';
 import { Avatar, ErrorBox, Field, Icon, Spinner, VerifiedBadge } from '../components/ui.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -225,6 +224,7 @@ function ProductsRail({ products, pinned, isHost, onPin, liveId }) {
 /** Upload the recording made on the host's device (only if the host agreed before the live). */
 async function uploadRecording(liveId, blob, ext, onProgress) {
   const { token, pathname, contentType } = await api(`/live/${liveId}/recording-token`, { method: 'POST', body: { ext } });
+  const { put } = await import('@vercel/blob'); // the upload library loads only when a video is sent
   const res = await put(pathname, blob, { access: 'public', token, contentType, multipart: true, onUploadProgress: (e) => onProgress?.(Math.round(e.percentage)) });
   await api(`/live/${liveId}/recording`, { method: 'POST', body: { url: res.url } });
 }

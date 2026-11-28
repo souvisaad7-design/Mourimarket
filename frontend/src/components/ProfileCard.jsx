@@ -1,4 +1,3 @@
-import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -23,8 +22,8 @@ function QR({ value }) {
   const [svg, setSvg] = useState('');
   useEffect(() => {
     let alive = true;
-    QRCode.toString(value, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0b462a', light: '#ffffff' } })
-      .then((s) => { if (alive) setSvg(s); })
+    import('qrcode').then(({ default: QRCode }) => QRCode.toString(value, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0b462a', light: '#ffffff' } })
+      ).then((s) => { if (alive) setSvg(s); })
       .catch(() => setSvg(''));
     return () => { alive = false; };
   }, [value]);

@@ -6,23 +6,42 @@ import { Spinner } from './components/ui.jsx';
 import { useApp } from './context/AppContext.jsx';
 import { useI18n } from './i18n/index.jsx';
 import { ForgotPassword, Login, Register, ResetPassword } from './pages/Auth.jsx';
-import Categories from './pages/Categories.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Favorites from './pages/Favorites.jsx';
 import Home from './pages/Home.jsx';
-import Messages from './pages/Messages.jsx';
 import { About, Help, NotFound, Safety } from './pages/Static.jsx';
-import CustomPage from './pages/CustomPage.jsx';
-import Notifications from './pages/Notifications.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
-import ProductForm from './pages/ProductForm.jsx';
 import Products from './pages/Products.jsx';
-import Profile from './pages/Profile.jsx';
-import SellerProfile from './pages/SellerProfile.jsx';
-import { StoreDetail, Stores } from './pages/Stores.jsx';
 
 // The admin area is loaded on demand, so visitors never download it.
 const lazyNamed = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+// Pages other than the home page and listings load only when opened (faster first visit on slow connections).
+const Categories = lazy(() => import('./pages/Categories.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Favorites = lazy(() => import('./pages/Favorites.jsx'));
+const Messages = lazy(() => import('./pages/Messages.jsx'));
+const CustomPage = lazy(() => import('./pages/CustomPage.jsx'));
+const Notifications = lazy(() => import('./pages/Notifications.jsx'));
+const ProductForm = lazy(() => import('./pages/ProductForm.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const SellerProfile = lazy(() => import('./pages/SellerProfile.jsx'));
+const [StoreDetail, Stores] = ['StoreDetail', 'Stores'].map((n) => lazyNamed(() => import('./pages/Stores.jsx'), n));
+const StoreSettings = lazy(() => import('./pages/StoreSettings.jsx'));
+const [Checkout, Courier, OrderDetail, Orders, RedirectToCourier] = ['Checkout', 'Courier', 'OrderDetail', 'Orders', 'RedirectToCourier'].map((n) => lazyNamed(() => import('./pages/Delivery.jsx'), n));
+const SavedSearches = lazy(() => import('./pages/SavedSearches.jsx'));
+const VerifyPhone = lazy(() => import('./pages/VerifyPhone.jsx'));
+const Wanted = lazy(() => import('./pages/Wanted.jsx'));
+const SoukAI = lazy(() => import('./pages/SoukAI.jsx'));
+const Eid = lazy(() => import('./pages/Eid.jsx'));
+const Livestock = lazyNamed(() => import('./pages/Eid.jsx'), 'Livestock');
+const Auctions = lazy(() => import('./pages/Auctions.jsx'));
+const Wallet = lazy(() => import('./pages/Wallet.jsx'));
+const Invoice = lazy(() => import('./pages/Invoice.jsx'));
+const Legal = lazy(() => import('./pages/Legal.jsx'));
+const StaffHome = lazy(() => import('./pages/Staff.jsx'));
+const Social = lazy(() => import('./pages/Social.jsx'));
+const PostPage = lazyNamed(() => import('./pages/Social.jsx'), 'PostPage');
+const LiveList = lazy(() => import('./pages/Live.jsx'));
+const [LiveForm, LiveRoom] = ['LiveForm', 'LiveRoom'].map((n) => lazyNamed(() => import('./pages/Live.jsx'), n));
+const SellerStats = lazy(() => import('./pages/SellerStats.jsx'));
 const adminLayout = () => import('./pages/admin/AdminLayout.jsx');
 const adminPages = () => import('./pages/admin/AdminPages.jsx');
 const adminSite = () => import('./pages/admin/AdminSite.jsx');
@@ -36,25 +55,10 @@ const [AdminCategories, AdminListings, AdminMerchants, AdminReports, AdminStores
   ['AdminCategories', 'AdminListings', 'AdminMerchants', 'AdminReports', 'AdminStores', 'AdminUpgrades', 'AdminUsers'].map((n) => lazyNamed(adminPages, n));
 const [AdminAccount, AdminFiles, AdminReviews, AdminSettings, AdminSitemap, AdminTexts, AdminAppearance, AdminAlerts, AdminPayments] =
   ['AdminAccount', 'AdminFiles', 'AdminReviews', 'AdminSettings', 'AdminSitemap', 'AdminTexts', 'AdminAppearance', 'AdminAlerts', 'AdminPayments'].map((n) => lazyNamed(adminSite, n));
-import StoreSettings from './pages/StoreSettings.jsx';
-import { Checkout, Courier, OrderDetail, Orders, RedirectToCourier } from './pages/Delivery.jsx';
-import SavedSearches from './pages/SavedSearches.jsx';
-import VerifyPhone from './pages/VerifyPhone.jsx';
-import Wanted from './pages/Wanted.jsx';
-import SoukAI from './pages/SoukAI.jsx';
-import Eid, { Livestock } from './pages/Eid.jsx';
-import Auctions from './pages/Auctions.jsx';
-import Wallet from './pages/Wallet.jsx';
-import Invoice from './pages/Invoice.jsx';
-import Legal from './pages/Legal.jsx';
-import StaffHome from './pages/Staff.jsx';
 const ProTools = lazy(() => import('./pages/Pro.jsx'));
-import Social, { PostPage } from './pages/Social.jsx';
-import LiveList, { LiveForm, LiveRoom } from './pages/Live.jsx';
 const AdminCommunity = lazy(() => import('./pages/admin/AdminCommunity.jsx'));
 const AdminPlaces = lazy(() => import('./pages/admin/AdminPlaces.jsx'));
 const AdminAI = lazy(() => import('./pages/admin/AdminAI.jsx'));
-import SellerStats from './pages/SellerStats.jsx';
 import ModuleGate from './components/ModuleGate.jsx';
 const BulkImport = lazy(() => import('./pages/BulkImport.jsx'));
 const adminDelivery = () => import('./pages/admin/AdminDelivery.jsx');
@@ -105,7 +109,7 @@ function GuestOnly({ children }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="orders/:id/invoice" element={<RequireAuth><Invoice /></RequireAuth>} />
+      <Route path="orders/:id/invoice" element={<RequireAuth><Suspense fallback={<Spinner />}><Invoice /></Suspense></RequireAuth>} />
       <Route element={<Layout />}>
         {/* Public */}
         <Route index element={<Home />} />

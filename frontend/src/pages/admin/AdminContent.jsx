@@ -7,7 +7,7 @@ import { EmptyState, ErrorBox, Field, Icon, Modal, Spinner, useFieldError } from
 import { useApp } from '../../context/AppContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useI18n } from '../../i18n/index.jsx';
-import { LANGS } from '../../i18n/messages.js';
+import { LANGS } from '../../i18n/langs.js';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/hooks.js';
 import { compressImage } from '../../lib/image.js';

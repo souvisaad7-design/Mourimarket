@@ -2,7 +2,6 @@
 // title, price (new and old ouguiya), city and a QR code that opens the listing. Drawn in the browser
 // with <canvas>: no server, no cost. Visits from the QR / link are counted as coming from WhatsApp.
 import { useState } from 'react';
-import QRCode from 'qrcode';
 import { useApp } from '../context/AppContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { taggedUrl } from '../lib/viewSource.js';
@@ -97,6 +96,7 @@ async function draw({ product, url, t, price, oldMoney, city, siteName, dir }) {
 
   // QR code that opens the listing, in a white card.
   const qr = document.createElement('canvas');
+  const { default: QRCode } = await import('qrcode'); // loaded only when someone makes a status image
   await QRCode.toCanvas(qr, url, { width: 260, margin: 1, errorCorrectionLevel: 'M', color: { dark: GREEN, light: '#ffffff' } });
   const qy = H - 380;
   ctx.fillStyle = '#ffffff'; roundRect(ctx, W / 2 - 160, qy, 320, 320, 32); ctx.fill();

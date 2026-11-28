@@ -1,7 +1,6 @@
 // Souk Social: a feed of posts about real listings, with likes, comments, shares, follows and reports.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { put } from '@vercel/blob';
 import { Avatar, EmptyState, ErrorBox, Icon, Modal, Spinner, VerifiedBadge } from '../components/ui.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -223,6 +222,7 @@ function Composer({ onPosted }) {
         setBusy('video');
         const ext = video.name.split('.').pop().toLowerCase().replace('qt', 'mov');
         const { token, pathname, contentType } = await api('/products/video-token', { method: 'POST', body: { ext } });
+        const { put } = await import('@vercel/blob'); // the upload library loads only when a video is sent
         videoUrl = (await put(pathname, video, { access: 'public', token, contentType, multipart: video.size > 8 * 1024 * 1024 })).url;
       }
       setBusy('post');

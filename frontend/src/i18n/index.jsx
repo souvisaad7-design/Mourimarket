@@ -1,13 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { setCurrentSiteName, useSettings } from '../context/SettingsContext.jsx';
-import { LANGS, messages } from './messages.js';
+import { LANGS } from './langs.js';
+// Arabic is bundled with the site; the other languages are separate files loaded on demand (see scripts/build-i18n.mjs).
+import ar from './generated/ar.json';
+
+const LOADERS = {
+  hs: () => import('./generated/hs.json'),
+  fr: () => import('./generated/fr.json'),
+  en: () => import('./generated/en.json'),
+};
 
 const I18nContext = createContext(null);
 
 function readStoredLang() {
   try {
     const v = localStorage.getItem('mm_lang');
-    if (v && messages[v]) return v;
+    if (v && LANGS.some((l) => l.code === v)) return v;
   } catch { /* storage unavailable */ }
   return 'ar';
 }
@@ -20,6 +28,14 @@ export function I18nProvider({ children }) {
   // uiLang: the language chosen in the menu. Hassaniya (hs) is shown with its own texts but behaves as
   // Arabic everywhere else (dates, numbers, data sent to the server), so `lang` is 'ar' for it.
   const [uiLang, setLangState] = useState(readStoredLang);
+  const [messages, setMessages] = useState({ ar });
+  // Load the chosen language's texts (Arabic is shown meanwhile, for a split second on a slow connection).
+  useEffect(() => {
+    if (messages[uiLang] || !LOADERS[uiLang]) return;
+    let alive = true;
+    LOADERS[uiLang]().then((m) => { if (alive) setMessages((prev) => ({ ...prev, [uiLang]: m.default })); }).catch(() => {});
+    return () => { alive = false; };
+  }, [uiLang, messages]);
   const lang = LANGS.find((l) => l.code === uiLang)?.base || uiLang;
   // Texts the admin changed from the panel take precedence over the built-in ones.
   const { settings } = useSettings();
@@ -48,7 +64,7 @@ export function I18nProvider({ children }) {
       if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
       return s;
     },
-    [uiLang, overrides, siteName],
+    [uiLang, overrides, siteName, messages],
   );
 
   const value = useMemo(() => {

@@ -1,7 +1,6 @@
 // A short video for the listing: checked in the browser (≤ 60 s, ≤ 60 MB), then uploaded straight
 // to storage with a one-time key from our server, with a progress bar.
 import { useRef, useState } from 'react';
-import { put } from '@vercel/blob';
 import { useApp } from '../context/AppContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { api } from '../lib/api.js';
@@ -41,6 +40,7 @@ function VideoFieldInner({ value, onChange }) {
     try {
       setProgress(0);
       const { token, pathname, contentType } = await api('/products/video-token', { method: 'POST', body: { ext } });
+      const { put } = await import('@vercel/blob'); // the upload library loads only when a video is sent
       const blob = await put(pathname, file, {
         access: 'public', token, contentType, multipart: file.size > 8 * 1024 * 1024,
         onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
