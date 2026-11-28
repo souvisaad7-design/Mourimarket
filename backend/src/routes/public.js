@@ -12,6 +12,7 @@ import { removeUploads, saveFile, upload } from '../middleware/upload.js';
 import { getSettings } from '../lib/settings.js';
 import { aiStatus } from '../lib/ai.js';
 import { PRODUCT_FROM, PRODUCT_SELECT } from './products.js';
+import { realtimeClientConfig } from '../lib/realtime.js';
 
 const router = Router();
 
@@ -22,6 +23,7 @@ router.get('/meta', async (_req, res) => {
     cities, reportReasons: REPORT_REASONS, currency: 'MRU',
     phoneVerification: await phoneVerificationOn(),
     videoUploads: videoEnabled(),
+    realtime: realtimeClientConfig(),
     ai: await aiStatus(),
     // Eid sheep market: shown from the admin switch until the day after Eid.
     eid: (() => {

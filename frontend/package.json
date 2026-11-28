@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/realtime-js": "2.119.0",
     "@vercel/blob": "^2.4.0",
     "leaflet": "^1.9.4",
     "qrcode": "^1.5.4",

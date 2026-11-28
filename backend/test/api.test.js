@@ -2994,3 +2994,31 @@ describe('Privacy: deleting my account', () => {
     assert.ok(xml.includes('/privacy') && xml.includes('/terms'));
   });
 });
+
+describe('Instant updates (Realtime pings)', () => {
+  it('sends a content-free ping on the recipient’s private channel when a message arrives', async () => {
+    const { setRealtimeSender, topicFor } = await import('../src/lib/realtime.js');
+    const sent = [];
+    process.env.SUPABASE_URL = 'https://example.supabase.co'; process.env.SUPABASE_ANON_KEY = 'anon-test-key';
+    setRealtimeSender(async (messages) => { sent.push(...messages); });
+    try {
+      const meta = (await call('/api/meta')).data;
+      assert.deepEqual(meta.realtime, { url: 'https://example.supabase.co', key: 'anon-test-key' });
+      const seller = await login('fatimetou@example.mr'); const buyer = await login('buyer@example.mr');
+      const me = (await call('/api/auth/me', { token: seller })).data.user;
+      assert.equal(me.realtime_topic, topicFor(me.id));
+      assert.match(me.realtime_topic, /^mm-[0-9a-f]{32}$/);
+      assert.notEqual(me.realtime_topic, topicFor(me.id + 1), 'every user has their own channel');
+      const pid = (await call(`/api/products?seller=${me.id}&limit=1`)).data.items[0].id;
+      const c = await call('/api/conversations', { method: 'POST', token: buyer, body: { productId: pid, body: 'رسالة سرية لا يجب أن تخرج' } });
+      const ping = sent.find((m) => m.topic === me.realtime_topic);
+      assert.ok(ping, 'the seller is pinged');
+      assert.equal(ping.event, 'ping');
+      assert.equal(String(ping.payload.conversationId), String(c.data.conversationId));
+      assert.ok(!JSON.stringify(sent).includes('رسالة سرية'), 'no message content leaves our API');
+    } finally {
+      delete process.env.SUPABASE_URL; delete process.env.SUPABASE_ANON_KEY;
+    }
+    assert.equal((await call('/api/meta')).data.realtime, null, 'off without settings');
+  });
+});

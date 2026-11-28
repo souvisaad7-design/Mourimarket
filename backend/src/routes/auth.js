@@ -14,6 +14,7 @@ import { phoneVerificationOn } from '../middleware/phone.js';
 import { limiter } from '../lib/rateLimit.js';
 import { checkCode, sendCode } from '../lib/sms.js';
 import { removeUploads, saveFile, upload } from '../middleware/upload.js';
+import { topicFor } from '../lib/realtime.js';
 
 const router = Router();
 
@@ -127,7 +128,8 @@ router.get('/me', requireAuth, async (req, res) => {
      FROM users WHERE id = $1`,
     [req.user.id],
   );
-  res.json({ user: rows[0] });
+  // The private channel this browser listens on for instant updates (see lib/realtime.js).
+  res.json({ user: { ...rows[0], realtime_topic: topicFor(req.user.id) } });
 });
 
 const profileSchema = z.object({

@@ -9,6 +9,7 @@ import { useRecorder } from '../lib/recorder.js';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
 import { AuctionResultCard } from '../components/Auction.jsx';
 import { useModule } from '../lib/modules.js';
+import { isLive, onPing } from '../lib/realtime.js';
 
 /** A private chat file (photo / voice note): fetched with the login token, shown from memory. */
 function usePrivateFile(url) {
@@ -286,9 +287,11 @@ function Thread({ id, onActivity }) {
       })
       .catch((error) => !cancelled && setState({ loading: false, error }));
     load(true);
-    // Simple polling keeps the thread fresh without websockets.
-    const timer = setInterval(() => load(false), 8000);
-    return () => { cancelled = true; clearInterval(timer); };
+    // A new message arrives at once through the instant connection; the timer is a fallback
+    // (every 8 s without it, every 30 s with it).
+    const off = onPing((d) => { if (!d.conversationId || String(d.conversationId) === String(id)) load(false); });
+    const timer = setInterval(() => load(false), isLive() ? 30000 : 8000);
+    return () => { cancelled = true; off(); clearInterval(timer); };
   }, [id, refreshCounts, tick]);
 
   useEffect(() => {
@@ -417,8 +420,9 @@ export default function Messages() {
   const { data, loading, error, reload } = useApi('/conversations');
   useDocumentTitle(t('messages.title'));
   useEffect(() => {
-    const timer = setInterval(reload, 15000);
-    return () => clearInterval(timer);
+    const off = onPing(() => reload());
+    const timer = setInterval(reload, isLive() ? 60000 : 15000);
+    return () => { off(); clearInterval(timer); };
   }, [reload]);
 
   return (

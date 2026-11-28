@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, setToken, getToken } from '../lib/api.js';
+import { connectRealtime, disconnectRealtime, onPing } from '../lib/realtime.js';
 
 const AppContext = createContext(null);
 
@@ -54,9 +55,20 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (!user) { setCounts({ notifications: 0, messages: 0 }); return undefined; }
     refreshCounts();
+    // With the instant connection, counts refresh on each signal; the timer is only a fallback.
     const id = setInterval(refreshCounts, 20000);
     return () => clearInterval(id);
   }, [user, refreshCounts]);
+
+  // Instant updates for signed-in users (see lib/realtime.js).
+  const rtTopic = user?.realtime_topic;
+  const rt = meta?.realtime;
+  useEffect(() => {
+    if (!rtTopic || !rt) { disconnectRealtime(); return undefined; }
+    connectRealtime({ url: rt.url, key: rt.key, topic: rtTopic });
+    const off = onPing(() => refreshCounts());
+    return () => { off(); disconnectRealtime(); };
+  }, [rtTopic, rt?.url, rt?.key, refreshCounts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const login = useCallback((token, u) => { setToken(token); setUser(u); refreshUser(); }, [refreshUser]);
   const logout = useCallback(() => {

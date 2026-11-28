@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorBox, Icon, PageHeader, Spinner } from '../components/ui.jsx';
 import { PushToggle } from '../components/PushPrompt.jsx';
@@ -5,6 +6,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { api } from '../lib/api.js';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
+import { onPing } from '../lib/realtime.js';
 
 const ICON_FOR = {
   new_message: 'chat', seller_reply: 'chat', product_approved: 'check', product_rejected: 'x', product_deleted: 'trash',
@@ -24,7 +26,9 @@ const ICON_FOR = {
 export default function Notifications() {
   const { t, ago } = useI18n();
   const { refreshCounts } = useApp();
-  const { data, loading, error, setData } = useApi('/notifications');
+  const { data, loading, error, setData, reload } = useApi('/notifications');
+  // New notifications appear at once while this page is open.
+  useEffect(() => onPing(() => reload()), [reload]);
   useDocumentTitle(t('notifications.title'));
 
   const markAll = async () => {
