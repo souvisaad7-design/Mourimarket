@@ -1133,3 +1133,18 @@ CREATE INDEX IF NOT EXISTS idx_user_blocks_blocked ON user_blocks (blocked_id);
 CREATE INDEX IF NOT EXISTS idx_delivery_ratings_courier ON delivery_ratings (courier_id);
 CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets (user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_coupon ON orders (coupon_id) WHERE coupon_id IS NOT NULL;
+
+-- ---------- Backups made by the site itself (lib/backup.js): one row per run ----------
+CREATE TABLE IF NOT EXISTS backup_log (
+  id          SERIAL PRIMARY KEY,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  trigger     VARCHAR(10) NOT NULL DEFAULT 'cron',  -- cron | admin
+  ok          BOOLEAN NOT NULL,
+  url         TEXT,
+  size        INT,
+  tables      INT,
+  rows        INT,
+  error       VARCHAR(300),
+  deleted     BOOLEAN NOT NULL DEFAULT false
+);
+ALTER TABLE backup_log ENABLE ROW LEVEL SECURITY;

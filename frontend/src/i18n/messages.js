@@ -3496,6 +3496,48 @@ deepMerge(en, { sellWa: {
   msgIntro: 'Hello, I would like to post a listing on {site}:', msgPhotos: '📷 I’ll send the photos now.',
 } });
 
+
+// v58: automatic backups
+deepMerge(ar, {
+  admin: { backups: 'النسخ الاحتياطية' },
+  backups: {
+    title: 'النسخ الاحتياطية', intro: 'يأخذ الموقع كل أسبوع نسخة كاملة من قاعدة البيانات، مشفّرة بمفتاحك الخاص، ويحتفظ بها {days} يوماً.',
+    now: 'نسخة الآن', done: 'تم أخذ نسخة احتياطية ✓', notConfigured: 'النسخ الاحتياطي غير مفعّل بعد (ينقص مفتاح التشفير في Vercel).',
+    last: 'آخر نسخة ناجحة: {d} · {size} · {rows} سجلاً', none: 'لا توجد نسخة بعد. اضغط «نسخة الآن».', schedule: 'تلقائياً كل يوم أحد قرابة الساعة 3 صباحاً (توقيت غرينتش).',
+    col: { date: 'التاريخ', how: 'كيف', size: 'الحجم', rows: 'السجلات', file: 'الملف' }, trigger: { cron: 'تلقائي', admin: 'يدوي' },
+    download: 'تحميل (مشفّر)', expired: 'حُذفت (أقدم من 90 يوماً)',
+    howTitle: 'كيف تعمل؟',
+    how: 'الملف مشفّر: لا يفتحه إلا ملف «المفتاح الخاص» الذي أعطيتك إياه، والموقع نفسه لا يملكه.|احفظ المفتاح الخاص في مكانين آمنين (مثلاً Google Drive الخاص بك وذاكرة USB). إن ضاع لا يمكن فتح أي نسخة.|للاسترجاع: يشغّل المطوّر سكربت الاسترجاع بالملف والمفتاح (الشرح في docs/BACKUP.md).|إن فشلت نسخة يصلك إشعار.',
+  },
+  notifications: { types: { backup_failed: '⚠️ فشلت النسخة الاحتياطية الأسبوعية: {error}' } },
+});
+deepMerge(fr, {
+  admin: { backups: 'Sauvegardes' },
+  backups: {
+    title: 'Sauvegardes', intro: 'Chaque semaine, le site fait une copie complète de sa base de données, chiffrée pour votre clé privée, gardée {days} jours.',
+    now: 'Sauvegarder maintenant', done: 'Sauvegarde effectuée ✓', notConfigured: 'Sauvegardes non activées (clé de chiffrement manquante dans Vercel).',
+    last: 'Dernière sauvegarde : {d} · {size} · {rows} lignes', none: 'Aucune sauvegarde. Touchez « Sauvegarder maintenant ».', schedule: 'Automatique chaque dimanche vers 3 h (UTC).',
+    col: { date: 'Date', how: 'Comment', size: 'Taille', rows: 'Lignes', file: 'Fichier' }, trigger: { cron: 'Automatique', admin: 'Manuel' },
+    download: 'Télécharger (chiffré)', expired: 'Supprimée (plus de 90 jours)',
+    howTitle: 'Comment ça marche ?',
+    how: 'Le fichier est chiffré : seule la « clé privée » qui vous a été remise l’ouvre ; le site ne l’a pas.|Gardez la clé privée à deux endroits sûrs. Perdue, plus aucune sauvegarde ne peut être ouverte.|Restauration : le script décrit dans docs/BACKUP.md, avec le fichier et la clé.|Une sauvegarde échouée vous est notifiée.',
+  },
+  notifications: { types: { backup_failed: '⚠️ La sauvegarde hebdomadaire a échoué : {error}' } },
+});
+deepMerge(en, {
+  admin: { backups: 'Backups' },
+  backups: {
+    title: 'Backups', intro: 'Every week the site makes a full copy of its database, encrypted for your private key, kept for {days} days.',
+    now: 'Back up now', done: 'Backup made ✓', notConfigured: 'Backups are not set up yet (encryption key missing in Vercel).',
+    last: 'Last backup: {d} · {size} · {rows} rows', none: 'No backup yet. Tap “Back up now”.', schedule: 'Automatic every Sunday around 3:00 (UTC).',
+    col: { date: 'Date', how: 'How', size: 'Size', rows: 'Rows', file: 'File' }, trigger: { cron: 'Automatic', admin: 'Manual' },
+    download: 'Download (encrypted)', expired: 'Deleted (older than 90 days)',
+    howTitle: 'How does it work?',
+    how: 'The file is encrypted: only the “private key” you were given opens it; the site does not have it.|Keep the private key in two safe places. If it is lost, no backup can be opened.|To restore: the script described in docs/BACKUP.md, with the file and the key.|You are notified if a backup fails.',
+  },
+  notifications: { types: { backup_failed: '⚠️ The weekly backup failed: {error}' } },
+});
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

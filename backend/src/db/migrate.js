@@ -7,7 +7,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 
 const TABLES = [
   'pay_transfers', 'order_settlements',
-  'site_visitors_daily', 'site_stats_daily',
+  'backup_log', 'site_visitors_daily', 'site_stats_daily',
   'store_staff', 'coupons',
   'auction_bids', 'auctions',
   'livestock_markets', 'meeting_places',

@@ -7,10 +7,10 @@
 # Restore guide: docs/BACKUP.md
 name: Weekly database backup
 
+# The site now backs itself up every week (Vercel Cron, see backend/src/routes/backups.js).
+# This workflow is an optional second copy, run by hand: it needs the two secrets below.
 on:
-  schedule:
-    - cron: '23 1 * * 0'   # every Sunday at 01:23 UTC
-  workflow_dispatch:         # "Run workflow" button for a backup now
+  workflow_dispatch:         # "Run workflow" button
 
 permissions:
   contents: read

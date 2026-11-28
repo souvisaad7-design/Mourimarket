@@ -3100,3 +3100,36 @@ describe('Search engine verification and password e-mails', () => {
     assert.equal((await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: 'buyer@example.mr' } })).data.channel, 'admin', 'off without a provider');
   });
 });
+
+describe('Automatic encrypted backups', () => {
+  it('runs only with the cron secret, stores an encrypted file only the private key opens, and logs it', async () => {
+    const crypto = await import('node:crypto');
+    const { setBackupStorage } = await import('../src/routes/backups.js');
+    const { decryptBackup } = await import('../src/lib/backup.js');
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+    const stored = [];
+    setBackupStorage(async (name, data) => { stored.push({ name, data }); return `https://blob.example/${name}`; }, async () => {});
+    const admin = await login('admin@souk-chinguetti.mr', 'Admin12345');
+    assert.equal((await call('/api/admin/backups', { token: admin })).data.configured, false);
+    Object.assign(process.env, { BACKUP_PUBLIC_KEY: publicKey.replace(/\n/g, '\\n'), BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN || 'test-token', CRON_SECRET: 'cron-test-secret' });
+    try {
+      assert.equal((await fetch(`${base}/api/cron/backup`)).status, 401, 'no secret');
+      assert.equal((await fetch(`${base}/api/cron/backup`, { headers: { Authorization: 'Bearer wrong' } })).status, 401);
+      const r = await fetch(`${base}/api/cron/backup`, { headers: { Authorization: 'Bearer cron-test-secret' } });
+      assert.equal(r.status, 200, await r.text());
+      assert.equal(stored.length, 1);
+      assert.match(stored[0].name, /^backups\/souk-chinguetti-\d{4}-\d{2}-\d{2}\.scbk$/);
+      assert.ok(!stored[0].data.toString('latin1').includes('buyer@example.mr'), 'nothing readable in the file');
+      const dump = decryptBackup(stored[0].data, privateKey);
+      assert.ok(dump.tables.users.rows.length >= 5);
+      assert.equal((await call('/api/admin/backups', { method: 'POST', token: await login('buyer@example.mr') })).status, 403);
+      const now = await call('/api/admin/backups', { method: 'POST', token: admin });
+      assert.equal(now.status, 201);
+      const list = (await call('/api/admin/backups', { token: admin })).data;
+      assert.equal(list.configured, true);
+      assert.deepEqual(list.items.slice(0, 2).map((b) => b.trigger), ['admin', 'cron']);
+    } finally {
+      delete process.env.BACKUP_PUBLIC_KEY; delete process.env.CRON_SECRET;
+    }
+  });
+});

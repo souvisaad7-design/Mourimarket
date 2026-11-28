@@ -11,7 +11,7 @@ import { useApi, useDocumentTitle } from '../../lib/hooks.js';
 
 // Sidebar sections of the admin area. `count` names a field of /admin/stats totals shown as a badge.
 const NAV = [
-  ['dashboard', [['', 'overview', 'grid'], ['control', 'controlCenter', 'menu'], ['traffic', 'traffic', 'eye']]],
+  ['dashboard', [['', 'overview', 'grid'], ['control', 'controlCenter', 'menu'], ['traffic', 'traffic', 'eye'], ['backups', 'backups', 'shield']]],
   ['review', [
     ['listings', 'listings', 'image', 'pending_products'], ['merchants', 'merchantsTab', 'store', 'pending_merchants'],
     ['reports', 'reports', 'flag', 'open_reports'], ['requests', 'requests', 'star', 'pending_upgrades'], ['inspections', 'inspections', 'check', 'pending_inspections'], ['ai', 'soukAi', 'bolt', 'open_ai_flags'], ['community', 'community', 'chat', 'open_content_reports'],
