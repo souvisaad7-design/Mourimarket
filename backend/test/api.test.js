@@ -3064,3 +3064,39 @@ describe('Site statistics', () => {
     assert.equal((await call('/api/admin/traffic', { token: await login('buyer@example.mr') })).status, 403);
   });
 });
+
+describe('Search engine verification and password e-mails', () => {
+  it('puts the Google / Bing codes in the home page, and refuses anything but a code', async () => {
+    const admin = await login('admin@souk-chinguetti.mr', 'Admin12345');
+    assert.equal((await call('/api/admin/settings', { method: 'PUT', token: admin, body: { seo: { google: '"><script>', bing: '' } } })).status, 400);
+    assert.equal((await call('/api/admin/settings', { method: 'PUT', token: admin, body: { seo: { google: 'abcDEF_123-x', bing: 'B1N6' } } })).status, 200);
+    const html = await (await fetch(`${base}/`)).text();
+    assert.ok(html.includes('<meta name="google-site-verification" content="abcDEF_123-x" />'));
+    assert.ok(html.includes('<meta name="msvalidate.01" content="B1N6" />'));
+    await call('/api/admin/settings', { method: 'PUT', token: admin, body: { seo: { google: '', bing: '' } } });
+    assert.ok(!(await (await fetch(`${base}/`)).text()).includes('google-site-verification'));
+  });
+
+  it('e-mails a reset link when a provider is connected; phone numbers still go to the admins', async () => {
+    const { setMailSender } = await import('../src/lib/mail.js');
+    const sent = [];
+    setMailSender(async (p) => { sent.push(p); });
+    process.env.BREVO_API_KEY = 'test'; process.env.MAIL_FROM = 'no-reply@example.mr';
+    try {
+      const r = await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: 'buyer@example.mr' } });
+      assert.equal(r.data.channel, 'email');
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0].to[0].email, 'buyer@example.mr');
+      const token = new URL(r.data.devResetLink).searchParams.get('token');
+      assert.ok(sent[0].htmlContent.includes(token), 'the e-mail carries the link');
+      const unknown = await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: 'ghost@example.mr' } });
+      assert.equal(unknown.data.channel, 'email', 'same answer for unknown addresses');
+      assert.equal(sent.length, 1, 'nothing sent for an unknown address');
+      const phoneUser = (await pool.query("SELECT phone FROM users WHERE email = 'sidi@example.mr'")).rows[0].phone;
+      assert.equal((await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: phoneUser } })).data.channel, 'admin');
+    } finally {
+      delete process.env.BREVO_API_KEY; delete process.env.MAIL_FROM;
+    }
+    assert.equal((await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: 'buyer@example.mr' } })).data.channel, 'admin', 'off without a provider');
+  });
+});

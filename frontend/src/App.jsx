@@ -42,6 +42,7 @@ const PostPage = lazyNamed(() => import('./pages/Social.jsx'), 'PostPage');
 const LiveList = lazy(() => import('./pages/Live.jsx'));
 const [LiveForm, LiveRoom] = ['LiveForm', 'LiveRoom'].map((n) => lazyNamed(() => import('./pages/Live.jsx'), n));
 const SellerStats = lazy(() => import('./pages/SellerStats.jsx'));
+const SellWhatsapp = lazy(() => import('./pages/SellWhatsapp.jsx'));
 const adminLayout = () => import('./pages/admin/AdminLayout.jsx');
 const adminPages = () => import('./pages/admin/AdminPages.jsx');
 const adminSite = () => import('./pages/admin/AdminSite.jsx');
@@ -60,6 +61,7 @@ const AdminCommunity = lazy(() => import('./pages/admin/AdminCommunity.jsx'));
 const AdminPlaces = lazy(() => import('./pages/admin/AdminPlaces.jsx'));
 const AdminAI = lazy(() => import('./pages/admin/AdminAI.jsx'));
 import ModuleGate from './components/ModuleGate.jsx';
+import SellByWhatsappHint from './components/SellByWhatsappHint.jsx';
 const BulkImport = lazy(() => import('./pages/BulkImport.jsx'));
 const adminDelivery = () => import('./pages/admin/AdminDelivery.jsx');
 const [AdminOrders, AdminCouriers] = ['AdminOrders', 'AdminCouriers'].map((n) => lazyNamed(adminDelivery, n));
@@ -91,6 +93,7 @@ function SellerOnly({ children }) {
       <h1 className="mb-2 text-2xl font-bold">{t('form.newTitle')}</h1>
       <p className="mb-6 text-slate-600">{t('seller.onlySellers')}</p>
       <BecomeSeller />
+      <SellByWhatsappHint />
     </div>
   );
 }
@@ -153,6 +156,7 @@ export default function App() {
         <Route path="dashboard/store" element={<RequireAuth><StoreSettings /></RequireAuth>} />
         <Route path="dashboard/stats" element={<RequireAuth><SellerStats /></RequireAuth>} />
         <Route path="dashboard/import" element={<RequireAuth><SellerOnly><Suspense fallback={<Spinner />}><BulkImport /></Suspense></SellerOnly></RequireAuth>} />
+        <Route path="sell/whatsapp" element={<SellWhatsapp />} />
         <Route path="sell" element={<RequireAuth><SellerOnly><ProductForm /></SellerOnly></RequireAuth>} />
         <Route path="products/:id/edit" element={<RequireAuth><ProductForm /></RequireAuth>} />
         <Route path="favorites" element={<RequireAuth><Favorites /></RequireAuth>} />

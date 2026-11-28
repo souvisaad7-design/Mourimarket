@@ -3454,6 +3454,48 @@ deepMerge(en, {
   },
 });
 
+
+// v56: search engine verification
+deepMerge(ar, { seoAdmin: { title: 'محركات البحث (Google وBing)', placeholder: 'الصق رمز التحقق أو وسم meta كاملاً',
+  hint: 'ليظهر موقعك في نتائج Google: افتح Google Search Console ← أضف موقعاً (URL prefix) ← اكتب https://souk-chinguetti.vercel.app ← اختر طريقة «HTML tag» وانسخ الوسم، ثم الصقه هنا واحفظ، وارجع إلى Google واضغط «Verify». بعدها أرسل خريطة الموقع: sitemap.xml' } });
+deepMerge(fr, { seoAdmin: { title: 'Moteurs de recherche (Google, Bing)', placeholder: 'Collez le code ou la balise meta complète',
+  hint: 'Pour apparaître dans Google : Google Search Console → Ajouter une propriété (préfixe d’URL) → https://souk-chinguetti.vercel.app → méthode « Balise HTML », copiez-la, collez-la ici et enregistrez, puis « Valider » chez Google. Ensuite envoyez le plan du site : sitemap.xml' } });
+deepMerge(en, { seoAdmin: { title: 'Search engines (Google, Bing)', placeholder: 'Paste the code or the whole meta tag',
+  hint: 'To appear in Google: Google Search Console → Add property (URL prefix) → https://souk-chinguetti.vercel.app → “HTML tag” method, copy it, paste it here and save, then press “Verify” in Google. Then submit the sitemap: sitemap.xml' } });
+
+
+// v57: sell via WhatsApp
+deepMerge(ar, { sellWa: {
+  nav: 'انشر عبر واتساب', title: 'انشر إعلانك عبر واتساب', subtitle: 'لا تحب ملء النماذج؟ أرسل لنا سلعتك على واتساب وننشرها لك مجاناً.',
+  hint: 'أسهل لك؟ أرسل صور سلعتك على واتساب وننشرها لك', off: 'هذه الخدمة غير متاحة حالياً.',
+  step1: 'اكتب ما تبيعه (اختياري) واضغط الزر الأخضر.', step2: 'تُفتح واتساب برسالة جاهزة: أرسلها ثم أرسل الصور.', step3: 'ننشر إعلانك ونرسل لك الرابط.',
+  formHint: 'كل الخانات اختيارية؛ ما تكتبه هنا يُضاف للرسالة فقط ولا يُحفظ في الموقع.',
+  item: 'ماذا تبيع؟', msgItem: 'السلعة', itemPh: 'مثلاً: هاتف سامسونج A54', category: 'التصنيف', price: 'السعر', city: 'المدينة', details: 'تفاصيل', detailsPh: 'الحالة، المواصفات، رقمك للتواصل…',
+  send: 'أرسل على واتساب', after: 'بعد إرسال الرسالة، أرسل صور السلعة في نفس المحادثة.', orSelf: 'أو انشر بنفسك:',
+  account: 'حسابي في الموقع', noAccount: 'ليس لدي حساب في الموقع بعد.',
+  msgIntro: 'السلام عليكم، أريد نشر إعلان في {site}:', msgPhotos: '📷 سأرسل الصور الآن.',
+} });
+deepMerge(fr, { sellWa: {
+  nav: 'Publier via WhatsApp', title: 'Publiez via WhatsApp', subtitle: 'Pas envie de remplir un formulaire ? Envoyez-nous votre article sur WhatsApp, nous le publions gratuitement.',
+  hint: 'Plus simple ? Envoyez les photos sur WhatsApp, nous publions pour vous', off: 'Ce service n’est pas disponible pour le moment.',
+  step1: 'Décrivez votre article (facultatif) et touchez le bouton vert.', step2: 'WhatsApp s’ouvre avec un message prêt : envoyez-le, puis les photos.', step3: 'Nous publions l’annonce et vous envoyons le lien.',
+  formHint: 'Tout est facultatif ; ce que vous écrivez est seulement ajouté au message, rien n’est enregistré sur le site.',
+  item: 'Que vendez-vous ?', msgItem: 'Article', itemPh: 'ex. Samsung A54', category: 'Catégorie', price: 'Prix', city: 'Ville', details: 'Détails', detailsPh: 'État, caractéristiques, numéro…',
+  send: 'Envoyer sur WhatsApp', after: 'Après le message, envoyez les photos dans la même discussion.', orSelf: 'Ou publiez vous-même :',
+  account: 'Mon compte', noAccount: 'Je n’ai pas encore de compte sur le site.',
+  msgIntro: 'Bonjour, je souhaite publier une annonce sur {site} :', msgPhotos: '📷 J’envoie les photos maintenant.',
+} });
+deepMerge(en, { sellWa: {
+  nav: 'Sell via WhatsApp', title: 'Post your listing via WhatsApp', subtitle: 'Don’t like forms? Send us your item on WhatsApp and we post it for you, free.',
+  hint: 'Easier? Send your photos on WhatsApp and we post it for you', off: 'This service is not available right now.',
+  step1: 'Describe your item (optional) and tap the green button.', step2: 'WhatsApp opens with a ready message: send it, then the photos.', step3: 'We post your listing and send you the link.',
+  formHint: 'Everything is optional; what you type is only added to the message and nothing is stored on the site.',
+  item: 'What are you selling?', msgItem: 'Item', itemPh: 'e.g. Samsung A54', category: 'Category', price: 'Price', city: 'City', details: 'Details', detailsPh: 'Condition, specs, contact number…',
+  send: 'Send on WhatsApp', after: 'After the message, send the photos in the same chat.', orSelf: 'Or post it yourself:',
+  account: 'My account', noAccount: 'I don’t have an account on the site yet.',
+  msgIntro: 'Hello, I would like to post a listing on {site}:', msgPhotos: '📷 I’ll send the photos now.',
+} });
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

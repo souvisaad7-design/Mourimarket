@@ -112,6 +112,18 @@ export function AdminSettings() {
           <input type="date" className="input" dir="ltr" value={s.season.eid.date} onChange={(e) => put('season', { eid: { ...s.season.eid, date: e.target.value } })} />
         </Field>
       </Section>
+      {s.seo && (
+        <Section title={`🔎 ${t('seoAdmin.title')}`} onSave={() => save('seo', { seo: s.seo })} busy={busy === 'seo'} error={errors.seo}>
+          <p className="text-xs leading-relaxed text-slate-500">{t('seoAdmin.hint')}</p>
+          {[['google', 'Google Search Console', 'https://search.google.com/search-console'], ['bing', 'Bing Webmaster Tools', 'https://www.bing.com/webmasters']].map(([k, label, url]) => (
+            <Field key={k} label={label} hint={<a href={url} target="_blank" rel="noreferrer" className="link">{url.replace('https://', '')}</a>} optional>
+              {/* Pasting the whole <meta …> tag works too: only the code is kept. */}
+              <input className="input font-mono text-xs" dir="ltr" maxLength={300} value={s.seo[k]} placeholder={t('seoAdmin.placeholder')}
+                onChange={(e) => { const v = e.target.value; const m = /content=["']([^"']+)["']/.exec(v); put('seo', { [k]: (m ? m[1] : v).trim() }); }} />
+            </Field>
+          ))}
+        </Section>
+      )}
       {s.auctions && (
         <Section title={`🔨 ${t('adminAuctions.title')}`} onSave={() => save('auctions', { auctions: s.auctions })} busy={busy === 'auctions'} error={errors.auctions}>
           <Toggle checked={s.auctions.enabled} onChange={(v) => put('auctions', { enabled: v })} label={t('adminAuctions.enabled')} hint={t('auction.howSeller')} />

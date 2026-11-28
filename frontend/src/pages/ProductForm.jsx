@@ -13,6 +13,7 @@ import VideoField from '../components/VideoField.jsx';
 import { AiWriter, PriceSuggestion } from '../components/AiListing.jsx';
 import { VoiceField, saveVoice } from '../components/VoiceNote.jsx';
 import { useModule } from '../lib/modules.js';
+import SellByWhatsappHint from '../components/SellByWhatsappHint.jsx';
 
 const MAX_IMAGES = 8;
 
@@ -154,6 +155,7 @@ export default function ProductForm({ sellerId, onCreated } = {}) {
   return (
     <div className="container-page max-w-3xl py-8">
       <PageHeader title={editing ? t('form.editTitle') : t('form.newTitle')} />
+      {!editing && !sellerId && <SellByWhatsappHint className="mb-4 mt-0" />}
       <form onSubmit={submit} className="space-y-6" noValidate>
         <ErrorBox error={error} />
 

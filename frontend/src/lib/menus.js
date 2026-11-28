@@ -18,11 +18,12 @@ export const BUILTIN_LINKS = {
   privacy: { to: '/privacy', icon: 'shield', label: 'legal.nav.privacy' },
   terms: { to: '/terms', icon: 'info', label: 'legal.nav.terms' },
   sell: { to: '/sell', icon: 'plus', label: 'nav.post' },
+  sellWhatsapp: { to: '/sell/whatsapp', emoji: '💬', label: 'sellWa.nav', needsWhatsapp: true },
 };
 
 const b = (key) => ({ type: 'builtin', key });
 export const DEFAULT_HEADER = ['home', 'products', 'categories', 'stores', 'offers', 'auctions', 'live', 'social', 'wanted', 'about'].map(b);
-export const DEFAULT_FOOTER = ['products', 'auctions', 'livestock', 'live', 'social', 'wanted', 'stores', 'sell', 'offers', 'about', 'help', 'safety', 'privacy', 'terms'].map(b);
+export const DEFAULT_FOOTER = ['products', 'auctions', 'livestock', 'live', 'social', 'wanted', 'stores', 'sell', 'sellWhatsapp', 'offers', 'about', 'help', 'safety', 'privacy', 'terms'].map(b);
 export const HOME_SECTIONS = ['hero', 'categories', 'latest', 'promo', 'deals', 'cities', 'stores', 'features'];
 
 /** Resolve a menu item to { to, label, icon, emoji, end, dropdown, external }. */
@@ -31,6 +32,7 @@ export function resolveLink(item, t, lang, settings) {
     const d = BUILTIN_LINKS[item.key];
     // A link to a feature the admin switched off disappears from the menus.
     if (d?.module && settings && !featureOn(settings, d.module)) return null;
+    if (d?.needsWhatsapp && settings && !settings.contact?.whatsapp) return null;
     return d ? { ...d, label: t(d.label), key: item.key } : null;
   }
   const label = item.label?.[lang] || item.label?.ar || item.to;

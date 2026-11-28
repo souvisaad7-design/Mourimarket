@@ -61,6 +61,11 @@ async function shell(req) {
 /** Render the shell with these tags. `meta`: { title, description, image, url, type, jsonLd, body, noindex } */
 async function render(req, res, meta, status = 200) {
   const html = await shell(req);
+  const seo = (await getSettings()).seo || {};
+  const verification = [
+    seo.google ? `<meta name="google-site-verification" content="${esc(seo.google)}" />` : '',
+    seo.bing ? `<meta name="msvalidate.01" content="${esc(seo.bing)}" />` : '',
+  ];
   const site = meta.site;
   const tags = [
     `<title>${esc(meta.title)}</title>`,
@@ -83,6 +88,8 @@ async function render(req, res, meta, status = 200) {
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
     `<meta name="twitter:image" content="${esc(meta.image)}" />`,
     ...(meta.extra || []),
+    // Search engine ownership codes set in Admin → Settings (letters, digits, - and _ only).
+    ...verification,
     // JSON-LD is data, not script: "<" is escaped so a title can never close the tag.
     ...(meta.jsonLd || []).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`),
   ].filter(Boolean).join('\n    ');

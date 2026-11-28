@@ -17,7 +17,7 @@ const L = (max = 200) => z.object({ ar: text(max), fr: text(max), en: text(max) 
 const href = z.string().trim().max(300).refine((v) => v === '' || internal(v) || /^https:\/\//i.test(v), 'link');
 const imageUrl = z.string().trim().max(300).refine((v) => v === '' || /^\/uploads\/f\/\d+$/.test(v) || /^https:\/\//i.test(v), 'image');
 export const MODULES = ['barter', 'voice', 'wanted', 'livestock', 'statusImage', 'dataSaver', 'offers', 'places', 'pro', 'inspections', 'video', 'bump', 'hassaniya', 'invoices'];
-const BUILTIN_LINKS = ['home', 'products', 'categories', 'stores', 'offers', 'wanted', 'social', 'live', 'eid', 'livestock', 'auctions', 'about', 'help', 'safety', 'privacy', 'terms', 'sell'];
+const BUILTIN_LINKS = ['home', 'products', 'categories', 'stores', 'offers', 'wanted', 'social', 'live', 'eid', 'livestock', 'auctions', 'about', 'help', 'safety', 'privacy', 'terms', 'sell', 'sellWhatsapp'];
 const menuItem = z.discriminatedUnion('type', [
   z.object({ type: z.literal('builtin'), key: z.enum(BUILTIN_LINKS) }),
   z.object({ type: z.literal('link'), label: L(60), to: href.refine((v) => v !== '', 'required') }),
@@ -101,6 +101,11 @@ export const SECTIONS = {
   }),
   // On/off switch for each feature of the site (Admin → Control center). Off = hidden and refused by the API.
   modules: z.object(Object.fromEntries(MODULES.map((k) => [k, z.boolean()]))),
+  // Search engine ownership checks (Google Search Console, Bing Webmaster): just the code they give.
+  seo: z.object({
+    google: z.string().trim().max(100).regex(/^[A-Za-z0-9_-]*$/, 'invalid'),
+    bing: z.string().trim().max(100).regex(/^[A-Za-z0-9_-]*$/, 'invalid'),
+  }),
   // Souk Pay: the platform's commission on items and on delivery fees (0 % = free).
   pay: z.object({
     commissionPct: z.number().min(0).max(30),
@@ -136,6 +141,7 @@ export const defaults = () => ({
   season: { eid: { enabled: false, date: '' } },
   auctions: { enabled: true, minHours: 6, maxDays: 7, extendMinutes: 3 },
   pay: { commissionPct: 0, deliveryCommissionPct: 0 },
+  seo: { google: '', bing: '' },
   modules: Object.fromEntries(MODULES.map((k) => [k, true])),
   payment: { bankily: '', masrvi: '', sedad: '', accountName: 'سوق شنقيط' },
   texts: { ar: {}, fr: {}, en: {}, hs: {} },

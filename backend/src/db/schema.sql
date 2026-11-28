@@ -1116,3 +1116,20 @@ CREATE TABLE IF NOT EXISTS site_visitors_daily (
 );
 ALTER TABLE site_stats_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE site_visitors_daily ENABLE ROW LEVEL SECURITY;
+
+-- ---------- Indexes on frequently joined foreign keys (Supabase performance advisor) ----------
+CREATE INDEX IF NOT EXISTS idx_messages_sender ON messages (sender_id);
+CREATE INDEX IF NOT EXISTS idx_favorites_product ON favorites (product_id);
+CREATE INDEX IF NOT EXISTS idx_products_store ON products (store_id);
+CREATE INDEX IF NOT EXISTS idx_reports_product ON reports (product_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_reviewer ON reviews (reviewer_id);
+CREATE INDEX IF NOT EXISTS idx_auctions_seller ON auctions (seller_id);
+CREATE INDEX IF NOT EXISTS idx_settlements_seller ON order_settlements (seller_id);
+CREATE INDEX IF NOT EXISTS idx_settlements_courier ON order_settlements (courier_user_id);
+CREATE INDEX IF NOT EXISTS idx_wanted_user ON wanted_ads (user_id);
+CREATE INDEX IF NOT EXISTS idx_post_comments_user ON post_comments (user_id);
+CREATE INDEX IF NOT EXISTS idx_post_likes_user ON post_likes (user_id);
+CREATE INDEX IF NOT EXISTS idx_user_blocks_blocked ON user_blocks (blocked_id);
+CREATE INDEX IF NOT EXISTS idx_delivery_ratings_courier ON delivery_ratings (courier_id);
+CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets (user_id);
+CREATE INDEX IF NOT EXISTS idx_orders_coupon ON orders (coupon_id) WHERE coupon_id IS NOT NULL;
