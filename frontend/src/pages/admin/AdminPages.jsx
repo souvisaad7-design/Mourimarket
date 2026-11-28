@@ -200,7 +200,8 @@ export function AdminReports() {
 export function AdminUsers() {
   const { t, date, siteName } = useI18n();
   const { user: me } = useApp();
-  const [q, setQ] = useState('');
+  // ?q= opens the list already searched (used by the "forgot password" alert).
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const [page, setPage] = useState(1);
   const [phoneTab, setPhoneTab] = useState('');
   const { data, loading, error, reload } = useApi(`/admin/users?q=${encodeURIComponent(q)}&page=${page}&phone=${phoneTab}`);

@@ -3385,6 +3385,33 @@ deepMerge(en, {
   errors: { admin_cannot_delete: 'The admin account cannot be deleted here.' },
 });
 
+
+// v54: honest "forgot password" (no e-mail provider yet: the admin helps)
+deepMerge(ar, {
+  auth: {
+    forgotText: 'اكتب رقم هاتفك أو بريدك، وسنساعدك على استعادة حسابك.', sendLink: 'طلب المساعدة',
+    resetByAdmin: 'استلمنا طلبك ووصل إلى إدارة الموقع. ستتواصل معك الإدارة على رقمك لتعطيك كلمة مرور مؤقتة، ثم غيّرها من صفحة ملفك الشخصي. لتسريع الأمر تواصل معنا مباشرة:',
+    resetWhatsapp: 'راسلنا على واتساب', resetWaMsg: 'السلام عليكم، نسيت كلمة المرور لحسابي في الموقع ({id}).',
+  },
+  notifications: { types: { password_reset_request: '🔑 {name} نسي كلمة المرور ({phone}). اضغط لإعادة تعيينها' } },
+});
+deepMerge(fr, {
+  auth: {
+    forgotText: 'Saisissez votre téléphone ou e-mail : nous vous aiderons à récupérer votre compte.', sendLink: 'Demander de l’aide',
+    resetByAdmin: 'Votre demande est arrivée à l’équipe du site. Elle vous contactera sur votre numéro pour vous donner un mot de passe provisoire, à changer ensuite dans votre profil. Pour aller plus vite, contactez-nous :',
+    resetWhatsapp: 'Nous écrire sur WhatsApp', resetWaMsg: 'Bonjour, j’ai oublié le mot de passe de mon compte ({id}).',
+  },
+  notifications: { types: { password_reset_request: '🔑 {name} a oublié son mot de passe ({phone}). Touchez pour le réinitialiser' } },
+});
+deepMerge(en, {
+  auth: {
+    forgotText: 'Enter your phone or e-mail and we will help you get back into your account.', sendLink: 'Ask for help',
+    resetByAdmin: 'Your request reached the site team. They will contact you on your number to give you a temporary password, which you then change in your profile. To speed things up, contact us:',
+    resetWhatsapp: 'Message us on WhatsApp', resetWaMsg: 'Hello, I forgot the password of my account ({id}).',
+  },
+  notifications: { types: { password_reset_request: '🔑 {name} forgot their password ({phone}). Tap to reset it' } },
+});
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

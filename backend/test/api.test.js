@@ -197,9 +197,26 @@ describe('Souk Chinguetti API', () => {
     assert.equal((await call(`/api/products/${productId}`, { token })).status, 404);
   });
 
-  it('resets a password with a one-time token', async () => {
-    const r = await call('/api/auth/forgot-password', { method: 'POST', body: { email } });
-    const resetToken = new URL(r.data.devResetLink).searchParams.get('token');
+  it('forgot password: the admins are alerted (once an hour), nothing is promised by e-mail', async () => {
+    const before = (await pool.query("SELECT COUNT(*)::int AS n FROM notifications WHERE type = 'password_reset_request'")).rows[0].n;
+    const r = await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: email } });
+    assert.equal(r.data.channel, 'admin');
+    assert.equal(r.data.devResetLink, undefined);
+    await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: email } });
+    const after = (await pool.query("SELECT COUNT(*)::int AS n, MAX(link) AS link FROM notifications WHERE type = 'password_reset_request'")).rows[0];
+    const admins = (await pool.query("SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin' AND is_active")).rows[0].n;
+    assert.equal(after.n - before, admins, 'one alert per admin, not repeated');
+    assert.match(after.link, /^\/admin\/users\?q=/);
+    const unknown = await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: 'nobody@nowhere.mr' } });
+    assert.deepEqual(unknown.data, r.data, 'same answer for unknown accounts');
+  });
+
+  it('resets a password with a one-time token (for when e-mail is connected)', async () => {
+    const crypto = await import('node:crypto');
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const uid = (await pool.query('SELECT id FROM users WHERE email = $1', [email])).rows[0].id;
+    await pool.query("INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES ($1, $2, now() + interval '1 hour')",
+      [uid, crypto.createHash('sha256').update(resetToken).digest('hex')]);
     assert.equal((await call('/api/auth/reset-password', { method: 'POST', body: { token: resetToken, password: 'newpass123' } })).status, 200);
     assert.equal((await call('/api/auth/reset-password', { method: 'POST', body: { token: resetToken, password: 'again1234' } })).status, 400);
     assert.ok(await login(email, 'newpass123'));

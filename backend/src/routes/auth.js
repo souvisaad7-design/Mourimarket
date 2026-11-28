@@ -15,6 +15,7 @@ import { limiter } from '../lib/rateLimit.js';
 import { checkCode, sendCode } from '../lib/sms.js';
 import { removeUploads, saveFile, upload } from '../middleware/upload.js';
 import { topicFor } from '../lib/realtime.js';
+import { notify } from '../lib/notify.js';
 
 const router = Router();
 
@@ -233,9 +234,13 @@ router.delete('/me', requireAuth, async (req, res) => {
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
+// Set to true once an e-mail provider is connected (then the reset link is e-mailed instead of logged).
+const MAIL_ENABLED = false;
+
 /**
- * Password reset by email link, for accounts that have an email.
- * Phone-only accounts are reset by an admin (no SMS provider in this version).
+ * Forgotten password. No e-mail or SMS provider is connected yet, so nothing is sent automatically:
+ * the request goes to the admins (notification with the person's name and number), who reset the
+ * password from Admin → Users and pass on the temporary one. The page tells the user exactly that.
  */
 router.post('/forgot-password', async (req, res) => {
   const { identifier } = parse(
@@ -244,8 +249,23 @@ router.post('/forgot-password', async (req, res) => {
   );
   const { rows } = await findByIdentifier(identifier);
   const user = rows[0];
-  const response = { ok: true };
-  if (user?.is_active && user.email) {
+  const response = { ok: true, channel: MAIL_ENABLED ? 'email' : 'admin' };
+  if (user?.is_active && !MAIL_ENABLED) {
+    // One alert per person per hour, so the form cannot be used to flood the admins.
+    const { rowCount: recent } = await query(
+      "SELECT 1 FROM notifications WHERE type = 'password_reset_request' AND data->>'userId' = $1 AND created_at > now() - interval '1 hour' LIMIT 1",
+      [String(user.id)],
+    );
+    if (!recent) {
+      const { rows: admins } = await query("SELECT id FROM users WHERE role = 'admin' AND is_active");
+      const full = (await query('SELECT name, phone, email FROM users WHERE id = $1', [user.id])).rows[0];
+      const search = full.phone || full.email || full.name;
+      for (const a of admins) {
+        await notify(a.id, 'password_reset_request', { userId: user.id, name: full.name, phone: full.phone || '' }, `/admin/users?q=${encodeURIComponent(search)}`);
+      }
+    }
+  }
+  if (MAIL_ENABLED && user?.is_active && user.email) {
     const token = crypto.randomBytes(32).toString('hex');
     await query(
       `INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES ($1, $2, now() + interval '1 hour')`,

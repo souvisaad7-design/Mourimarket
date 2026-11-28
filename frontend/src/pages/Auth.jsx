@@ -168,6 +168,8 @@ export function ForgotPassword() {
   const { t } = useI18n();
   const [identifier, setIdentifier] = useState('');
   const [result, setResult] = useState(null);
+  const contact = useSettings().settings.contact || {};
+  const wa = (contact.whatsapp || '').replace(/[^\d]/g, '');
   const [error, setError] = useState(null);
   useDocumentTitle(t('auth.forgotTitle'));
   const submit = async (e) => {
@@ -179,8 +181,15 @@ export function ForgotPassword() {
     <AuthCard title={t('auth.forgotTitle')} subtitle={t('auth.forgotText')} footer={<Link to="/login" className="link">{t('nav.login')}</Link>}>
       {result ? (
         <div className="space-y-3 text-sm">
-          <p className="rounded-xl bg-emerald-50 p-3 text-emerald-800">{t('auth.linkSent')}</p>
-          <p className="rounded-xl bg-amber-50 p-3 text-amber-900">{t('auth.phoneResetHelp')} <Link to="/about#contact" className="link">{t('nav.contact')}</Link></p>
+          {result.channel === 'email'
+            ? <p className="rounded-xl bg-emerald-50 p-3 text-emerald-800">{t('auth.linkSent')}</p>
+            : <p className="rounded-xl bg-emerald-50 p-3 leading-relaxed text-emerald-900">✅ {t('auth.resetByAdmin')}</p>}
+          {wa && (
+            <a href={`https://wa.me/${wa}?text=${encodeURIComponent(t('auth.resetWaMsg', { id: identifier }))}`} target="_blank" rel="noreferrer"
+              className="btn w-full bg-[#25D366] text-white">💬 {t('auth.resetWhatsapp')}</a>
+          )}
+          {contact.phone && <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="btn-outline w-full">📞 <bdi dir="ltr">{contact.phone}</bdi></a>}
+          {!wa && !contact.phone && <p className="rounded-xl bg-amber-50 p-3 text-amber-900">{t('auth.phoneResetHelp')} <Link to="/about#contact" className="link">{t('nav.contact')}</Link></p>}
           {result.devResetLink && (
             <p className="break-all rounded-xl bg-slate-100 p-3 text-xs">
               {t('auth.devLink')} <a className="link" href={result.devResetLink.replace(/^https?:\/\/[^/]+/, '')}>{result.devResetLink}</a>
