@@ -118,6 +118,36 @@ function PhoneStatus() {
   );
 }
 
+/** Delete my account (privacy right): password + a second confirmation. */
+function DeleteAccount() {
+  const { t } = useI18n();
+  const { user, logout, notify } = useApp();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  if (!user || user.role === 'admin') return null;
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!window.confirm(t('legal.del.confirm'))) return;
+    setBusy(true); setError(null);
+    try { await api('/auth/me', { method: 'DELETE', body: { password } }); notify(t('legal.del.done')); logout(); } catch (err) { setError(err); setBusy(false); }
+  };
+  return (
+    <section className="card border border-rose-200 p-5">
+      <h2 className="font-bold text-rose-700">🗑️ {t('legal.del.title')}</h2>
+      <p className="mt-1 text-sm text-slate-600">{t('legal.del.text')} <Link to="/privacy" className="link">{t('legal.nav.privacy')}</Link></p>
+      {!open ? <button type="button" className="btn-outline mt-3 border-rose-300 text-sm text-rose-700" onClick={() => setOpen(true)}>{t('legal.del.title')}</button> : (
+        <form onSubmit={submit} className="mt-3 space-y-2">
+          <Field label={t('legal.del.password')}><input className="input" type="password" autoComplete="current-password" required dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+          <ErrorBox error={error} />
+          <button className="btn bg-rose-600 text-white hover:bg-rose-700" disabled={busy || !password}>{t('legal.del.button')}</button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export default function Profile() {
   const { t } = useI18n();
   useDocumentTitle(t('profile.title'));
@@ -129,6 +159,7 @@ export default function Profile() {
         <PhoneStatus />
         <ProfileForm />
         <PasswordForm />
+        <DeleteAccount />
       </div>
     </div>
   );

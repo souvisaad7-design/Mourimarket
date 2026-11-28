@@ -15,12 +15,14 @@ export const BUILTIN_LINKS = {
   about: { to: '/about', icon: 'info', label: 'nav.about' },
   help: { to: '/help', icon: 'help', label: 'nav.help' },
   safety: { to: '/safety', icon: 'shield', label: 'footer.safety' },
+  privacy: { to: '/privacy', icon: 'shield', label: 'legal.nav.privacy' },
+  terms: { to: '/terms', icon: 'info', label: 'legal.nav.terms' },
   sell: { to: '/sell', icon: 'plus', label: 'nav.post' },
 };
 
 const b = (key) => ({ type: 'builtin', key });
 export const DEFAULT_HEADER = ['home', 'products', 'categories', 'stores', 'offers', 'auctions', 'live', 'social', 'wanted', 'about'].map(b);
-export const DEFAULT_FOOTER = ['products', 'auctions', 'livestock', 'live', 'social', 'wanted', 'stores', 'sell', 'offers', 'about', 'help', 'safety'].map(b);
+export const DEFAULT_FOOTER = ['products', 'auctions', 'livestock', 'live', 'social', 'wanted', 'stores', 'sell', 'offers', 'about', 'help', 'safety', 'privacy', 'terms'].map(b);
 export const HOME_SECTIONS = ['hero', 'categories', 'latest', 'promo', 'deals', 'cities', 'stores', 'features'];
 
 /** Resolve a menu item to { to, label, icon, emoji, end, dropdown, external }. */

@@ -2964,3 +2964,33 @@ describe('Admin control center', () => {
     assert.ok((await call('/api/admin/market/wanted?status=hidden', { token: admin })).data.items.some((x) => x.id === wid));
   });
 });
+
+describe('Privacy: deleting my account', () => {
+  it('erases personal data and listings, keeps the other side’s chats, and blocks login', async () => {
+    const phone = `4${String(Date.now()).slice(-7)}`;
+    const r = await call('/api/auth/register', { method: 'POST', body: { name: 'حساب للحذف', phone, password: 'secret123', accountType: 'individual', city: 'nouakchott' } });
+    const tok = r.data.token; const id = r.data.user.id;
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ title: 'إعلان سيُحذف', description: 'إعلان لاختبار حذف الحساب', price: '1000', city: 'nouakchott', categoryId: '1' })) fd.append(k, v);
+    fd.append('images', new Blob([PNG], { type: 'image/png' }), 'a.png');
+    const pid = (await call('/api/products', { method: 'POST', token: tok, form: fd })).data.product.id;
+    await pool.query("UPDATE products SET status = 'approved' WHERE id = $1", [pid]);
+    const buyer = await login('buyer@example.mr');
+    const c = await call('/api/conversations', { method: 'POST', token: buyer, body: { productId: pid, body: 'مرحبا، هل ما زال متاحاً؟' } });
+    assert.equal((await call('/api/auth/me', { method: 'DELETE', token: tok, body: { password: 'wrong' } })).data.error, 'wrong_password');
+    const admin = await login('admin@souk-chinguetti.mr', 'Admin12345');
+    assert.equal((await call('/api/auth/me', { method: 'DELETE', token: admin, body: { password: 'Admin12345' } })).status, 403);
+    assert.equal((await call('/api/auth/me', { method: 'DELETE', token: tok, body: { password: 'secret123' } })).status, 200);
+    const u = (await pool.query('SELECT name, email, phone, is_active FROM users WHERE id = $1', [id])).rows[0];
+    assert.equal(u.phone, null); assert.equal(u.is_active, false); assert.match(u.email, /@deleted\.invalid$/);
+    assert.equal((await pool.query('SELECT 1 FROM products WHERE id = $1', [pid])).rowCount, 0);
+    assert.equal((await call('/api/auth/login', { method: 'POST', body: { phone, password: 'secret123' } })).status >= 400, true);
+    assert.equal((await call('/api/auth/me', { token: tok })).status >= 400, true, 'old sessions stop working');
+    if (c.data.conversationId) assert.equal((await call(`/api/conversations/${c.data.conversationId}`, { token: buyer })).status, 200, 'the buyer keeps the chat');
+  });
+
+  it('the sitemap lists the legal pages', async () => {
+    const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+    assert.ok(xml.includes('/privacy') && xml.includes('/terms'));
+  });
+});

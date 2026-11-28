@@ -192,6 +192,43 @@ router.put('/me/password', requireAuth, async (req, res) => {
   res.json({ ok: true, token: signToken(req.user) });
 });
 
+/**
+ * DELETE /api/auth/me { password } – delete my account (privacy right).
+ * Personal data is erased: name, e-mail, phone, photo, bio, listings and their photos, store, favourites,
+ * saved searches, follows, posts and notification devices. Orders and chats stay for the other person,
+ * shown as "deleted account". Admin accounts cannot delete themselves this way.
+ */
+router.delete('/me', requireAuth, async (req, res) => {
+  const { password: pw } = parse(z.object({ password: z.preprocess(clean, z.string().min(1, 'required')) }), req.body || {});
+  if (req.user.role === 'admin') throw forbidden('admin_cannot_delete');
+  const { rows } = await query('SELECT password_hash, avatar_url FROM users WHERE id = $1', [req.user.id]);
+  if (!(await bcrypt.compare(pw, rows[0].password_hash))) throw badRequest('wrong_password');
+  const files = [rows[0].avatar_url];
+  const { rows: imgs } = await query('SELECT i.url FROM product_images i JOIN products p ON p.id = i.product_id WHERE p.seller_id = $1', [req.user.id]);
+  const { rows: voices } = await query('SELECT voice_url AS url FROM products WHERE seller_id = $1 AND voice_url IS NOT NULL', [req.user.id]);
+  files.push(...imgs.map((r) => r.url), ...voices.map((r) => r.url));
+  const id = req.user.id;
+  for (const sql of [
+    'DELETE FROM products WHERE seller_id = $1',
+    'DELETE FROM stores WHERE owner_id = $1',
+    'DELETE FROM store_staff WHERE user_id = $1',
+    'DELETE FROM favorites WHERE user_id = $1',
+    'DELETE FROM saved_searches WHERE user_id = $1',
+    'DELETE FROM push_subscriptions WHERE user_id = $1',
+    'DELETE FROM follows WHERE follower_id = $1 OR followee_id = $1',
+    'DELETE FROM posts WHERE author_id = $1',
+    'DELETE FROM notifications WHERE user_id = $1',
+  ]) await query(sql, [id]).catch(() => {}); // tables a feature may not have are skipped
+  await query(
+    `UPDATE users SET name = 'حساب محذوف', email = 'deleted-' || id || '@deleted.invalid', phone = NULL, bio = NULL, avatar_url = NULL,
+       city = NULL, phone_verified_at = NULL, is_verified = false, is_active = false,
+       password_hash = $2, password_changed_at = now(), updated_at = now() WHERE id = $1`,
+    [id, await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10)],
+  );
+  removeUploads(files);
+  res.json({ ok: true });
+});
+
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 /**

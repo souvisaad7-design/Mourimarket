@@ -154,6 +154,11 @@ export function Register() {
         </Field>
         <p className="text-xs text-slate-500">{t('auth.terms')}</p>
         <button className="btn-primary w-full" disabled={busy}>{t('nav.register')}</button>
+        <p className="text-center text-xs text-slate-500">
+          {t('legal.agree').split(/(\{terms\}|\{privacy\})/).map((part, i) => (part === '{terms}'
+            ? <Link key={i} to="/terms" className="link" target="_blank">{t('legal.nav.terms')}</Link>
+            : part === '{privacy}' ? <Link key={i} to="/privacy" className="link" target="_blank">{t('legal.nav.privacy')}</Link> : part))}
+        </p>
       </form>
     </AuthCard>
   );

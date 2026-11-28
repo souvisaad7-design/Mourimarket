@@ -290,6 +290,7 @@ router.get('/sitemap.xml', async (req, res) => {
   const u = (loc, lastmod, freq) => `<url><loc>${esc(base + loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${freq ? `<changefreq>${freq}</changefreq>` : ''}</url>`;
   const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     u('/', undefined, 'hourly'), u('/products', undefined, 'hourly'), u('/categories', undefined, 'weekly'), u('/stores', undefined, 'daily'),
+    u('/about', undefined, 'monthly'), u('/help', undefined, 'monthly'), u('/safety', undefined, 'monthly'), u('/privacy', undefined, 'monthly'), u('/terms', undefined, 'monthly'),
     ...cats.rows.map((c) => u(`/products?category=${encodeURIComponent(c.slug)}`, undefined, 'daily')),
     ...products.rows.map((p) => u(`/products/${p.id}`, day(p.updated_at), 'weekly')),
     ...stores.rows.map((s) => u(`/stores/${encodeURIComponent(s.slug)}`, day(s.updated_at), 'weekly')),

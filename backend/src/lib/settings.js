@@ -17,7 +17,7 @@ const L = (max = 200) => z.object({ ar: text(max), fr: text(max), en: text(max) 
 const href = z.string().trim().max(300).refine((v) => v === '' || internal(v) || /^https:\/\//i.test(v), 'link');
 const imageUrl = z.string().trim().max(300).refine((v) => v === '' || /^\/uploads\/f\/\d+$/.test(v) || /^https:\/\//i.test(v), 'image');
 export const MODULES = ['barter', 'voice', 'wanted', 'livestock', 'statusImage', 'dataSaver', 'offers', 'places', 'pro', 'inspections', 'video', 'bump', 'hassaniya', 'invoices'];
-const BUILTIN_LINKS = ['home', 'products', 'categories', 'stores', 'offers', 'wanted', 'social', 'live', 'eid', 'livestock', 'auctions', 'about', 'help', 'safety', 'sell'];
+const BUILTIN_LINKS = ['home', 'products', 'categories', 'stores', 'offers', 'wanted', 'social', 'live', 'eid', 'livestock', 'auctions', 'about', 'help', 'safety', 'privacy', 'terms', 'sell'];
 const menuItem = z.discriminatedUnion('type', [
   z.object({ type: z.literal('builtin'), key: z.enum(BUILTIN_LINKS) }),
   z.object({ type: z.literal('link'), label: L(60), to: href.refine((v) => v !== '', 'required') }),

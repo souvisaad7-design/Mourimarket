@@ -46,6 +46,7 @@ import Eid, { Livestock } from './pages/Eid.jsx';
 import Auctions from './pages/Auctions.jsx';
 import Wallet from './pages/Wallet.jsx';
 import Invoice from './pages/Invoice.jsx';
+import Legal from './pages/Legal.jsx';
 import StaffHome from './pages/Staff.jsx';
 const ProTools = lazy(() => import('./pages/Pro.jsx'));
 import Social, { PostPage } from './pages/Social.jsx';
@@ -129,6 +130,8 @@ export default function App() {
         <Route path="live/:id" element={<LiveRoom />} />
         <Route path="stores/:slug" element={<StoreDetail />} />
         <Route path="safety" element={<Safety />} />
+        <Route path="privacy" element={<Legal kind="privacy" />} />
+        <Route path="terms" element={<Legal kind="terms" />} />
         <Route path="about" element={<About />} />
         <Route path="help" element={<Help />} />
         <Route path="p/:slug" element={<CustomPage />} />
