@@ -1096,3 +1096,23 @@ CREATE TABLE IF NOT EXISTS store_staff (
   PRIMARY KEY (store_id, user_id)
 );
 ALTER TABLE store_staff ENABLE ROW LEVEL SECURITY;
+
+-- ---------- Site statistics (built in, no outside service, nothing personal kept) ----------
+-- Page views per day / page group / source / device, and one row per visitor per day where the visitor
+-- is a salted hash of (IP + browser + day): it cannot be traced back to anyone and changes every day.
+CREATE TABLE IF NOT EXISTS site_stats_daily (
+  day     DATE NOT NULL,
+  page    VARCHAR(40) NOT NULL,
+  source  VARCHAR(12) NOT NULL,
+  device  VARCHAR(8) NOT NULL,
+  views   INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, page, source, device)
+);
+CREATE TABLE IF NOT EXISTS site_visitors_daily (
+  day     DATE NOT NULL,
+  vhash   CHAR(32) NOT NULL,
+  device  VARCHAR(8) NOT NULL,
+  PRIMARY KEY (day, vhash)
+);
+ALTER TABLE site_stats_daily ENABLE ROW LEVEL SECURITY;
+ALTER TABLE site_visitors_daily ENABLE ROW LEVEL SECURITY;

@@ -68,6 +68,7 @@ const AdminInspections = lazyNamed(() => import('./pages/admin/AdminInspections.
 const AdminEscrow = lazyNamed(() => import('./pages/admin/AdminEscrow.jsx'), 'AdminEscrow');
 const AdminPay = lazyNamed(() => import('./pages/admin/AdminPay.jsx'), 'AdminPay');
 const AdminControl = lazyNamed(() => import('./pages/admin/AdminControl.jsx'), 'AdminControl');
+const AdminTraffic = lazyNamed(() => import('./pages/admin/AdminTraffic.jsx'), 'AdminTraffic');
 const AdminMarket = lazyNamed(() => import('./pages/admin/AdminMarket.jsx'), 'AdminMarket');
 
 function RequireAuth({ children, admin = false }) {
@@ -200,6 +201,7 @@ export default function App() {
         <Route path="escrow" element={<AdminEscrow />} />
         <Route path="pay" element={<AdminPay />} />
         <Route path="control" element={<AdminControl />} />
+        <Route path="traffic" element={<AdminTraffic />} />
         <Route path="market" element={<AdminMarket />} />
         <Route path="ai" element={<AdminAI />} />
         <Route path="community" element={<AdminCommunity />} />

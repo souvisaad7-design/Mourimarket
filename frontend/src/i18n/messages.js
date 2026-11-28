@@ -3224,7 +3224,7 @@ deepMerge(ar, {
     privacy: {
       intro: '{site} سوق إلكتروني موريتاني يربط البائعين بالمشترين. توضّح هذه الصفحة ما نجمعه من بيانات، ولماذا، ومن يراها، وما هي حقوقك.',
       t1: 'البيانات التي نجمعها',
-      b1: 'عند التسجيل: اسمك، ورقم هاتفك و/أو بريدك، ومدينتك، ونوع حسابك. كلمة المرور تُحفظ مشفّرة ولا يمكن لأحد قراءتها، حتى نحن.|ما تنشره: الإعلانات وصورها وفيديوهاتها ووصفها الصوتي، وصفحة متجرك، ومنشوراتك وتعليقاتك.|الموقع: فقط إذا اخترت تحديده بنفسك. يظهر للناس بشكل تقريبي (نحو كيلومتر)، إلا إذا سمحت بإظهار المكان الدقيق.|الرسائل: محادثاتك وصورها ورسائلها الصوتية خاصة بينك وبين الطرف الآخر. لا يطّلع عليها فريق الإدارة إلا عند التحقيق في بلاغ احتيال أو إساءة.|طلبات التوصيل: العنوان ورقم الهاتف يراهما المشتري والموصّل المكلّف والإدارة فقط. البائع يرى الحي فقط.|الدفع الآمن: إيصال التحويل ورقم العملية بينك وبين الإدارة فقط. لا نطلب ولا نحفظ أرقام البطاقات البنكية أبداً.|بيانات تقنية: عدد مشاهدات الإعلانات ومصدرها دون معرفة هوية الزائر، وبصمة مشفّرة لعنوان IP لمنع الإساءة، دون حفظ العنوان نفسه.',
+      b1: 'عند التسجيل: اسمك، ورقم هاتفك و/أو بريدك، ومدينتك، ونوع حسابك. كلمة المرور تُحفظ مشفّرة ولا يمكن لأحد قراءتها، حتى نحن.|ما تنشره: الإعلانات وصورها وفيديوهاتها ووصفها الصوتي، وصفحة متجرك، ومنشوراتك وتعليقاتك.|الموقع: فقط إذا اخترت تحديده بنفسك. يظهر للناس بشكل تقريبي (نحو كيلومتر)، إلا إذا سمحت بإظهار المكان الدقيق.|الرسائل: محادثاتك وصورها ورسائلها الصوتية خاصة بينك وبين الطرف الآخر. لا يطّلع عليها فريق الإدارة إلا عند التحقيق في بلاغ احتيال أو إساءة.|طلبات التوصيل: العنوان ورقم الهاتف يراهما المشتري والموصّل المكلّف والإدارة فقط. البائع يرى الحي فقط.|الدفع الآمن: إيصال التحويل ورقم العملية بينك وبين الإدارة فقط. لا نطلب ولا نحفظ أرقام البطاقات البنكية أبداً.|بيانات تقنية: عدد زيارات صفحات الموقع والإعلانات ومصدرها دون معرفة هوية الزائر، وبصمة مشفّرة لعنوان IP لمنع الإساءة، دون حفظ العنوان نفسه.',
       t2: 'لماذا نستخدمها',
       b2: 'لتشغيل حسابك وإعلاناتك ورسائلك وطلباتك.|لحماية المستخدمين من الاحتيال والإساءة ومراجعة البلاغات.|لإرسال الإشعارات التي طلبتها (رسالة جديدة، تغيّر سعر، حالة طلب…).|لعرض إحصاءات إعلانات البائع.|لا نبيع بياناتك لأي جهة، ولا نعرض إعلانات تتبّعية.',
       t3: 'ما يراه الناس',
@@ -3289,7 +3289,7 @@ deepMerge(fr, {
     privacy: {
       intro: '{site} est une place de marché mauritanienne qui met en relation vendeurs et acheteurs. Cette page explique quelles données nous collectons, pourquoi, qui les voit et quels sont vos droits.',
       t1: 'Les données collectées',
-      b1: 'À l’inscription : nom, téléphone et/ou e-mail, ville, type de compte. Le mot de passe est chiffré et illisible, même pour nous.|Ce que vous publiez : annonces, photos, vidéos, descriptions vocales, page boutique, publications et commentaires.|La position : seulement si vous la choisissez. Elle est montrée de façon approximative (environ 1 km), sauf si vous autorisez la position exacte.|Les messages : vos discussions, photos et messages vocaux sont privés. L’équipe ne les consulte qu’en cas de signalement de fraude ou d’abus.|Les livraisons : adresse et téléphone visibles par l’acheteur, le livreur assigné et l’équipe uniquement ; le vendeur ne voit que le quartier.|Le paiement sécurisé : le reçu et la référence restent entre vous et l’équipe. Nous ne demandons ni ne gardons jamais de numéro de carte.|Données techniques : nombre de vues des annonces et leur provenance, sans identité, et une empreinte chiffrée de l’adresse IP contre les abus, sans garder l’adresse.',
+      b1: 'À l’inscription : nom, téléphone et/ou e-mail, ville, type de compte. Le mot de passe est chiffré et illisible, même pour nous.|Ce que vous publiez : annonces, photos, vidéos, descriptions vocales, page boutique, publications et commentaires.|La position : seulement si vous la choisissez. Elle est montrée de façon approximative (environ 1 km), sauf si vous autorisez la position exacte.|Les messages : vos discussions, photos et messages vocaux sont privés. L’équipe ne les consulte qu’en cas de signalement de fraude ou d’abus.|Les livraisons : adresse et téléphone visibles par l’acheteur, le livreur assigné et l’équipe uniquement ; le vendeur ne voit que le quartier.|Le paiement sécurisé : le reçu et la référence restent entre vous et l’équipe. Nous ne demandons ni ne gardons jamais de numéro de carte.|Données techniques : nombre de visites des pages et des annonces et leur provenance, sans identité, et une empreinte chiffrée de l’adresse IP contre les abus, sans garder l’adresse.',
       t2: 'Pourquoi',
       b2: 'Faire fonctionner votre compte, vos annonces, messages et commandes.|Protéger les utilisateurs contre la fraude et traiter les signalements.|Envoyer les notifications que vous avez demandées.|Afficher les statistiques des annonces au vendeur.|Nous ne vendons pas vos données et ne faisons pas de publicité ciblée.',
       t3: 'Ce que le public voit',
@@ -3340,7 +3340,7 @@ deepMerge(en, {
     privacy: {
       intro: '{site} is a Mauritanian marketplace connecting sellers and buyers. This page explains what data we collect, why, who sees it and what your rights are.',
       t1: 'What we collect',
-      b1: 'At sign-up: your name, phone and/or e-mail, city and account type. Your password is stored hashed and cannot be read, not even by us.|What you publish: listings and their photos, videos and voice descriptions, your store page, posts and comments.|Location: only if you choose to set it. Others see it approximately (about 1 km) unless you allow the exact spot.|Messages: your chats, photos and voice notes are private between you and the other person. The team only looks at them when investigating a fraud or abuse report.|Delivery orders: the address and phone are seen only by the buyer, the assigned courier and the team; the seller sees the neighbourhood only.|Secure payment: the transfer receipt and reference stay between you and the team. We never ask for or store card numbers.|Technical data: listing view counts and their source, without identity, and a hashed fingerprint of IP addresses against abuse, without keeping the address.',
+      b1: 'At sign-up: your name, phone and/or e-mail, city and account type. Your password is stored hashed and cannot be read, not even by us.|What you publish: listings and their photos, videos and voice descriptions, your store page, posts and comments.|Location: only if you choose to set it. Others see it approximately (about 1 km) unless you allow the exact spot.|Messages: your chats, photos and voice notes are private between you and the other person. The team only looks at them when investigating a fraud or abuse report.|Delivery orders: the address and phone are seen only by the buyer, the assigned courier and the team; the seller sees the neighbourhood only.|Secure payment: the transfer receipt and reference stay between you and the team. We never ask for or store card numbers.|Technical data: page and listing view counts and their source, without identity, and a hashed fingerprint of IP addresses against abuse, without keeping the address.',
       t2: 'Why we use it',
       b2: 'To run your account, listings, messages and orders.|To protect users from fraud and handle reports.|To send the notifications you asked for.|To show sellers their listing statistics.|We do not sell your data and show no tracking ads.',
       t3: 'What the public sees',
@@ -3410,6 +3410,48 @@ deepMerge(en, {
     resetWhatsapp: 'Message us on WhatsApp', resetWaMsg: 'Hello, I forgot the password of my account ({id}).',
   },
   notifications: { types: { password_reset_request: '🔑 {name} forgot their password ({phone}). Tap to reset it' } },
+});
+
+
+// v55: built-in site statistics (Admin → Visitors)
+deepMerge(ar, {
+  admin: { traffic: 'الزوار والإحصاءات' },
+  traffic: {
+    title: 'الزوار', intro: 'إحصاءات الموقع من داخله: بلا خدمة خارجية، وبلا ملفات تتبّع، ولا يُحفظ عنوان أي زائر.', period: 'الفترة',
+    today: 'زوار اليوم', visitors: 'الزوار', views: 'مشاهدات الصفحات', perVisit: 'صفحات لكل زائر', vsPrevious: 'عن الفترة السابقة',
+    visitorsHint: 'الزائر الواحد يُحسب مرة كل يوم', visitorsPerDay: 'الزوار كل يوم', visitorsN: '{n} زائر', viewsN: '{n} مشاهدة',
+    topPages: 'أكثر الصفحات زيارة', sources: 'من أين جاؤوا', devices: 'الأجهزة',
+    privacy: 'لا نستعمل Google Analytics ولا ملفات تتبّع. يُحسب الزائر ببصمة مشفّرة تتغيّر كل يوم ولا يمكن ربطها بشخص. لا تُحسب زيارات محركات البحث ومعاينات الروابط وصفحات الإدارة.',
+    page: { home: 'الرئيسية', listing: 'صفحات الإعلانات', search: 'البحث والقوائم', categories: 'التصنيفات', store: 'صفحات المتاجر', stores: 'قائمة المتاجر', seller: 'صفحات البائعين', sell: 'نشر إعلان', messages: 'الرسائل', 'account-entry': 'الدخول والتسجيل', 'my-account': 'حساب المستخدم', auctions: 'المزادات', livestock: 'سوق المواشي', eid: 'سوق الأضاحي', wanted: 'مطلوب', social: 'سوشيال', live: 'البث المباشر', ai: 'Souk AI', pages: 'صفحات مخصصة', info: 'صفحات المعلومات', other: 'أخرى' },
+    source: { direct: 'مباشر (رابط محفوظ أو تطبيق)', whatsapp: 'واتساب', facebook: 'فيسبوك', google: 'Google', instagram: 'إنستغرام', tiktok: 'تيك توك', qr: 'رمز QR', other: 'مواقع أخرى' },
+    device: { mobile: 'هاتف', desktop: 'حاسوب' },
+  },
+});
+deepMerge(fr, {
+  admin: { traffic: 'Visiteurs' },
+  traffic: {
+    title: 'Visiteurs', intro: 'Statistiques intégrées : aucun service externe, aucun traceur, aucune adresse de visiteur conservée.', period: 'Période',
+    today: 'Visiteurs aujourd’hui', visitors: 'Visiteurs', views: 'Pages vues', perVisit: 'Pages par visiteur', vsPrevious: 'vs période précédente',
+    visitorsHint: 'Un visiteur compte une fois par jour', visitorsPerDay: 'Visiteurs par jour', visitorsN: '{n} visiteurs', viewsN: '{n} vues',
+    topPages: 'Pages les plus vues', sources: 'Provenance', devices: 'Appareils',
+    privacy: 'Ni Google Analytics ni traceurs. Un visiteur est compté par une empreinte chiffrée qui change chaque jour et ne permet d’identifier personne. Robots, aperçus de liens et pages d’administration ne sont pas comptés.',
+    page: { home: 'Accueil', listing: 'Annonces', search: 'Recherche et listes', categories: 'Catégories', store: 'Boutiques', stores: 'Liste des boutiques', seller: 'Vendeurs', sell: 'Publier', messages: 'Messages', 'account-entry': 'Connexion / inscription', 'my-account': 'Espace utilisateur', auctions: 'Enchères', livestock: 'Bétail', eid: 'Aïd', wanted: 'Recherché', social: 'Social', live: 'Live', ai: 'Souk AI', pages: 'Pages', info: 'Pages d’information', other: 'Autres' },
+    source: { direct: 'Direct (favori ou appli)', whatsapp: 'WhatsApp', facebook: 'Facebook', google: 'Google', instagram: 'Instagram', tiktok: 'TikTok', qr: 'Code QR', other: 'Autres sites' },
+    device: { mobile: 'Téléphone', desktop: 'Ordinateur' },
+  },
+});
+deepMerge(en, {
+  admin: { traffic: 'Visitors' },
+  traffic: {
+    title: 'Visitors', intro: 'Built-in statistics: no outside service, no trackers, no visitor address kept.', period: 'Period',
+    today: 'Visitors today', visitors: 'Visitors', views: 'Page views', perVisit: 'Pages per visitor', vsPrevious: 'vs previous period',
+    visitorsHint: 'A visitor counts once per day', visitorsPerDay: 'Visitors per day', visitorsN: '{n} visitors', viewsN: '{n} views',
+    topPages: 'Most viewed pages', sources: 'Where they came from', devices: 'Devices',
+    privacy: 'No Google Analytics, no trackers. A visitor is counted by a hashed fingerprint that changes every day and cannot identify anyone. Bots, link previews and admin pages are not counted.',
+    page: { home: 'Home', listing: 'Listing pages', search: 'Search & lists', categories: 'Categories', store: 'Store pages', stores: 'Store list', seller: 'Seller pages', sell: 'Post a listing', messages: 'Messages', 'account-entry': 'Log in / sign up', 'my-account': 'User account', auctions: 'Auctions', livestock: 'Livestock', eid: 'Eid market', wanted: 'Wanted', social: 'Social', live: 'Live', ai: 'Souk AI', pages: 'Custom pages', info: 'Info pages', other: 'Other' },
+    source: { direct: 'Direct (bookmark or app)', whatsapp: 'WhatsApp', facebook: 'Facebook', google: 'Google', instagram: 'Instagram', tiktok: 'TikTok', qr: 'QR code', other: 'Other sites' },
+    device: { mobile: 'Phone', desktop: 'Computer' },
+  },
 });
 
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.

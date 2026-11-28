@@ -1,7 +1,10 @@
 // Seller statistics: views per day, where visitors come from, reply rate and speed, best listings.
 import { Router } from 'express';
 import { query } from '../db.js';
-import { requireAuth } from '../middleware/auth.js';
+import crypto from 'node:crypto';
+import { config } from '../config.js';
+import { limiter } from '../lib/rateLimit.js';
+import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -68,6 +71,67 @@ router.get('/seller/stats', requireAuth, async (req, res) => {
       medianReplyMinutes: r.median_minutes,
     },
   });
+});
+
+// ---------- Site statistics (built in; see schema: site_stats_daily / site_visitors_daily) ----------
+
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|curl|wget|python|axios|node-fetch/i;
+const PAGES = [
+  [/^\/$/, 'home'], [/^\/products\/\d+/, 'listing'], [/^\/products/, 'search'], [/^\/categories/, 'categories'],
+  [/^\/stores\/[^/]+/, 'store'], [/^\/stores/, 'stores'], [/^\/users\/\d+/, 'seller'], [/^\/sell/, 'sell'],
+  [/^\/messages/, 'messages'], [/^\/(login|register|forgot-password|reset-password|verify-phone)/, 'account-entry'],
+  [/^\/(dashboard|profile|favorites|notifications|saved-searches|wallet|pro|staff|orders|checkout|courier)/, 'my-account'],
+  [/^\/auctions/, 'auctions'], [/^\/livestock/, 'livestock'], [/^\/eid/, 'eid'], [/^\/wanted/, 'wanted'],
+  [/^\/social/, 'social'], [/^\/live/, 'live'], [/^\/ai/, 'ai'], [/^\/p\//, 'pages'],
+  [/^\/(about|help|safety|privacy|terms)/, 'info'],
+];
+export const pageGroup = (path) => (PAGES.find(([re]) => re.test(path)) || [null, 'other'])[1];
+
+const trackLimiter = limiter('track', { windowMs: 60 * 1000, limit: 60 });
+
+/** POST /api/track { path, source } – one page view (sent by the site on each page change). */
+router.post('/track', trackLimiter, async (req, res) => {
+  res.status(204).end();
+  const ua = String(req.get('user-agent') || '');
+  const path = typeof req.body?.path === 'string' ? req.body.path.slice(0, 200) : '';
+  if (!path.startsWith('/') || path.startsWith('/admin') || !ua || BOT.test(ua)) return;
+  const source = VIEW_SOURCES.includes(req.body?.source) ? req.body.source : 'other';
+  const device = /Mobi|Android|iPhone|iPad/i.test(ua) ? 'mobile' : 'desktop';
+  const day = new Date().toISOString().slice(0, 10);
+  // A daily, salted fingerprint: counts unique visitors without storing the IP or anything that identifies them.
+  const vhash = crypto.createHash('sha256').update(`${config.jwtSecret}|${day}|${req.ip}|${ua}`).digest('hex').slice(0, 32);
+  try {
+    await query(
+      `INSERT INTO site_stats_daily (day, page, source, device, views) VALUES ($1, $2, $3, $4, 1)
+       ON CONFLICT (day, page, source, device) DO UPDATE SET views = site_stats_daily.views + 1`,
+      [day, pageGroup(path), source, device],
+    );
+    await query('INSERT INTO site_visitors_daily (day, vhash, device) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [day, vhash, device]);
+    if (Math.random() < 0.01) await query("DELETE FROM site_visitors_daily WHERE day < current_date - 400");
+  } catch { /* statistics never break the site */ }
+});
+
+/** GET /api/admin/traffic?days=7|30|90 – visitors and page views for the admin. */
+router.get('/admin/traffic', requireAuth, requireAdmin, async (req, res) => {
+  const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+  const since = `current_date - ${days - 1}`; // whitelisted number
+  const prevSince = `current_date - ${2 * days - 1}`;
+  const [series, pages, sources, devices, totals, prev, today] = await Promise.all([
+    query(`SELECT to_char(d, 'YYYY-MM-DD') AS day,
+             COALESCE((SELECT SUM(views) FROM site_stats_daily s WHERE s.day = d::date), 0)::int AS views,
+             (SELECT COUNT(*) FROM site_visitors_daily v WHERE v.day = d::date)::int AS visitors
+           FROM generate_series(${since}, current_date, interval '1 day') d ORDER BY d`),
+    query(`SELECT page, SUM(views)::int AS views FROM site_stats_daily WHERE day >= ${since} GROUP BY page ORDER BY views DESC LIMIT 12`),
+    query(`SELECT source, SUM(views)::int AS views FROM site_stats_daily WHERE day >= ${since} AND source <> 'site' GROUP BY source ORDER BY views DESC`),
+    query(`SELECT device, COUNT(*)::int AS visitors FROM site_visitors_daily WHERE day >= ${since} GROUP BY device`),
+    query(`SELECT COALESCE((SELECT SUM(views) FROM site_stats_daily WHERE day >= ${since}), 0)::int AS views,
+             (SELECT COUNT(*) FROM site_visitors_daily WHERE day >= ${since})::int AS visitor_days`),
+    query(`SELECT COALESCE((SELECT SUM(views) FROM site_stats_daily WHERE day >= ${prevSince} AND day < ${since}), 0)::int AS views,
+             (SELECT COUNT(*) FROM site_visitors_daily WHERE day >= ${prevSince} AND day < ${since})::int AS visitor_days`),
+    query(`SELECT COALESCE((SELECT SUM(views) FROM site_stats_daily WHERE day = current_date), 0)::int AS views,
+             (SELECT COUNT(*) FROM site_visitors_daily WHERE day = current_date)::int AS visitors`),
+  ]);
+  res.json({ days, series: series.rows, pages: pages.rows, sources: sources.rows, devices: devices.rows, totals: totals.rows[0], previous: prev.rows[0], today: today.rows[0] });
 });
 
 export default router;

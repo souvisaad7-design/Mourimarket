@@ -27,5 +27,12 @@ export function viewSource(pathname) {
   return 'site';
 }
 
+let firstPage = true;
+/** Source of a page view for the site statistics: where the visit came from for the first page, then "site". */
+export function pageSource() {
+  if (firstPage) { firstPage = false; return landingSource(); }
+  return 'site';
+}
+
 /** A link to share, tagged so a visit from it is counted as coming from that app. */
 export const taggedUrl = (url, tag) => { try { const u = new URL(url); u.searchParams.set('s', tag); return u.toString(); } catch { return url; } };

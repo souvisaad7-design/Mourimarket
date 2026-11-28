@@ -11,6 +11,7 @@ import { Avatar, CategoryIcon, Icon, Logo, SiteMark , Spinner } from './ui.jsx';
 import { DataSaverToggle } from './DataSaver.jsx';
 import { featureOn } from '../lib/modules.js';
 import { liteOn, setLite } from '../lib/dataSaver.js';
+import { pageSource } from '../lib/viewSource.js';
 
 const AiFab = lazy(() => import('../pages/SoukAI.jsx').then((m) => ({ default: m.AiFab })));
 
@@ -427,7 +428,22 @@ function MaintenanceScreen() {
   );
 }
 
+/** One page view for the built-in site statistics (no cookies, nothing personal; see routes/stats.js). */
+function usePageStats() {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin')) return;
+    const body = JSON.stringify({ path: location.pathname, source: pageSource() });
+    try {
+      if (!navigator.sendBeacon?.('/api/track', new Blob([body], { type: 'application/json' }))) {
+        fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+      }
+    } catch { /* never mind */ }
+  }, [location.pathname]);
+}
+
 export default function Layout() {
+  usePageStats();
   const { pathname } = useLocation();
   const { user, meta } = useApp();
   const { t } = useI18n();

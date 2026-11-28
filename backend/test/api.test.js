@@ -3039,3 +3039,28 @@ describe('Instant updates (Realtime pings)', () => {
     assert.equal((await call('/api/meta')).data.realtime, null, 'off without settings');
   });
 });
+
+describe('Site statistics', () => {
+  const track = (body, ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile') =>
+    fetch(`${base}/api/track`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua }, body: JSON.stringify(body) });
+  it('counts page views and daily visitors, skips bots and admin pages, keeps no address', async () => {
+    const admin = await login('admin@souk-chinguetti.mr', 'Admin12345');
+    const before = (await call('/api/admin/traffic?days=7', { token: admin })).data;
+    assert.equal((await track({ path: '/', source: 'whatsapp' })).status, 204);
+    await track({ path: '/products/12', source: 'site' });
+    await track({ path: '/products/13', source: 'site' });
+    await track({ path: '/admin/users', source: 'site' });
+    await track({ path: '/' }, 'facebookexternalhit/1.1');
+    await track({ path: '/', source: 'google' }, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120');
+    const after = (await call('/api/admin/traffic?days=7', { token: admin })).data;
+    assert.equal(after.today.views - before.today.views, 4, 'admin page and bot not counted');
+    assert.equal(after.today.visitors - before.today.visitors, 2, 'phone + computer = 2 visitors');
+    assert.ok(after.pages.find((p) => p.page === 'listing').views >= 2);
+    assert.ok(after.sources.some((s) => s.source === 'whatsapp'));
+    assert.ok(!after.sources.some((s) => s.source === 'site'), 'clicks inside the site are not a source');
+    assert.equal(after.series.length, 7);
+    const cols = (await pool.query("SELECT column_name FROM information_schema.columns WHERE table_name IN ('site_stats_daily', 'site_visitors_daily')")).rows.map((r) => r.column_name);
+    assert.ok(!cols.some((c) => /ip|agent/.test(c)), 'no IP or user-agent column');
+    assert.equal((await call('/api/admin/traffic', { token: await login('buyer@example.mr') })).status, 403);
+  });
+});
