@@ -1,4 +1,5 @@
 // Alerts that bring people back: saved searches ("tell me about any Hilux in Nouakchott under 400,000")
+import { submitPaths } from './indexnow.js';
 // and price drops on listings in their favourites.
 import { query } from '../db.js';
 import { normalize, searchTerms, termAlternatives } from './search.js';
@@ -79,6 +80,7 @@ export async function onApproved(productId) {
        WHERE p.id = old.id AND p.status = 'approved' RETURNING old.live_price AS before, p.price AS now`,
       [productId],
     );
+    if (rows[0]) await submitPaths([`/products/${productId}`]); // Bing & co. learn about it at once
     await onListingLive(productId);
     if (rows[0] && rows[0].before != null) await onPriceChange(productId, rows[0].before, rows[0].now);
   } catch (err) {

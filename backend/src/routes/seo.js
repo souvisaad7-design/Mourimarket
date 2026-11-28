@@ -9,6 +9,7 @@ import { query } from '../db.js';
 import { getCities } from '../lib/cities.js';
 import { getSettings } from '../lib/settings.js';
 import { limiter } from '../lib/rateLimit.js';
+import { indexNowKey } from '../lib/indexnow.js';
 
 const router = Router();
 
@@ -304,6 +305,12 @@ router.get('/sitemap.xml', async (req, res) => {
     ...pages.rows.map((pg) => u(`/p/${encodeURIComponent(pg.slug)}`, day(pg.updated_at), 'monthly')),
     '</urlset>'].join('\n');
   res.set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=3600' }).send(xml);
+});
+
+// IndexNow ownership file: /<key>.txt must contain the key.
+router.get('/:file.txt', (req, res, next) => {
+  if (req.params.file !== indexNowKey()) return next();
+  res.type('text/plain').set('Cache-Control', 'public, max-age=86400').send(indexNowKey());
 });
 
 router.get('/robots.txt', (req, res) => {

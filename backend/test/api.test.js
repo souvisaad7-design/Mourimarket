@@ -3101,6 +3101,32 @@ describe('Search engine verification and password e-mails', () => {
   });
 });
 
+describe('IndexNow', () => {
+  it('serves its ownership key file and tells search engines about a listing when it goes live', async () => {
+    const { indexNowKey, setIndexNowSender } = await import('../src/lib/indexnow.js');
+    const key = indexNowKey();
+    assert.match(key, /^[0-9a-f]{32}$/);
+    const f = await fetch(`${base}/${key}.txt`);
+    assert.equal(f.status, 200);
+    assert.equal(await f.text(), key);
+    assert.notEqual(await (await fetch(`${base}/0123456789abcdef0123456789abcdef.txt`)).text(), '0123456789abcdef0123456789abcdef', 'other keys are not served');
+    assert.equal((await fetch(`${base}/robots.txt`)).status, 200, 'robots.txt still works');
+    const sent = [];
+    setIndexNowSender(async (body) => { sent.push(body); return 200; }, true);
+    try {
+      const admin = await login('admin@souk-chinguetti.mr', 'Admin12345');
+      const { rows } = await pool.query("SELECT id FROM products WHERE status = 'approved' LIMIT 1");
+      assert.equal((await call(`/api/admin/products/${rows[0].id}/status`, { method: 'PATCH', token: admin, body: { status: 'approved' } })).status, 200);
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0].key, key);
+      assert.equal(sent[0].keyLocation, `https://souk-chinguetti.vercel.app/${key}.txt`);
+      assert.deepEqual(sent[0].urlList, [`https://souk-chinguetti.vercel.app/products/${rows[0].id}`]);
+    } finally {
+      setIndexNowSender(async () => null, false);
+    }
+  });
+});
+
 describe('Automatic encrypted backups', () => {
   it('runs only with the cron secret, stores an encrypted file only the private key opens, and logs it', async () => {
     const crypto = await import('node:crypto');

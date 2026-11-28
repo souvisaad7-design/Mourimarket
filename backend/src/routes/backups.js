@@ -1,4 +1,5 @@
 // Backups made by the site itself (see lib/backup.js):
+import { submitAll } from '../lib/indexnow.js';
 //   GET  /api/cron/backup      – called every week by Vercel Cron (Authorization: Bearer CRON_SECRET)
 //   GET  /api/admin/backups    – the list, for the admin
 //   POST /api/admin/backups    – "back up now"
@@ -62,6 +63,7 @@ router.get('/cron/backup', async (req, res) => {
   if (!secret || req.get('authorization') !== `Bearer ${secret}`) return res.status(401).json({ error: 'unauthorized' });
   if (!backupsConfigured()) return res.status(503).json({ error: 'backups_not_configured' });
   const log = await runBackup('cron');
+  await submitAll(); // weekly: remind search engines of every public page
   res.status(log.ok ? 200 : 500).json({ ok: log.ok, id: log.id });
 });
 
