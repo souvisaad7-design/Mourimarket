@@ -1,6 +1,7 @@
 # The free Supabase plan pauses a database after 7 days without activity.
 # This visits the site every 3 days (a request that reads the database) so it never pauses.
-# No secret needed.
+# No secret needed. This is only an extra safety net: the site already checks its database
+# every day by itself (Vercel Cron → /api/cron/daily).
 name: Keep the database awake
 
 on:

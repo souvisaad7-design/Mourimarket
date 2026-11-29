@@ -3558,6 +3558,14 @@ deepMerge(en, { mailAdmin: { title: 'E-mails (forgotten password)', on: 'E-mails
   testTitle: 'Send a test e-mail', testSend: 'Send', testOk: 'Sent. Check the inbox (and spam).', testFail: 'Not sent. Brevo said:', remove: 'Remove the saved key' },
   errors: { mail_key_format: 'This is not a valid Brevo key: it starts with xkeysib-' } });
 
+// v60: daily self-check
+deepMerge(ar, { backups: { daily: 'آخر فحص يومي تلقائي: {d} — قاعدة البيانات تعمل.', dailyNone: 'الفحص اليومي التلقائي لم يعمل بعد (أول مرة خلال 24 ساعة).',
+  dailyHint: 'كل يوم يزور الموقع قاعدة بياناته بنفسه حتى لا تتوقف (الخطة المجانية توقفها بعد 7 أيام بلا نشاط)، وينظّف البيانات المنتهية.' } });
+deepMerge(fr, { backups: { daily: 'Dernière vérification quotidienne automatique : {d} — la base de données fonctionne.', dailyNone: 'La vérification quotidienne n’a pas encore eu lieu (sous 24 h).',
+  dailyHint: 'Chaque jour le site interroge sa base de données pour qu’elle ne soit pas mise en pause (le plan gratuit la suspend après 7 jours sans activité) et nettoie les données expirées.' } });
+deepMerge(en, { backups: { daily: 'Last automatic daily check: {d} — the database is up.', dailyNone: 'The daily check has not run yet (within 24 hours).',
+  dailyHint: 'Every day the site queries its own database so it is never paused (the free plan pauses it after 7 days without activity) and tidies expired data.' } });
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

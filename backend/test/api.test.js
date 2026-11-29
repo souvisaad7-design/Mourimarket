@@ -3191,6 +3191,12 @@ describe('Automatic encrypted backups', () => {
       const list = (await call('/api/admin/backups', { token: admin })).data;
       assert.equal(list.configured, true);
       assert.deepEqual(list.items.slice(0, 2).map((b) => b.trigger), ['admin', 'cron']);
+      assert.equal(list.daily, null);
+      assert.equal((await fetch(`${base}/api/cron/daily`)).status, 401, 'daily check needs the secret');
+      const d = await fetch(`${base}/api/cron/daily`, { headers: { Authorization: 'Bearer cron-test-secret' } });
+      assert.equal(d.status, 200);
+      const daily = (await call('/api/admin/backups', { token: admin })).data.daily;
+      assert.ok(daily.users >= 5 && daily.at, 'the admin sees the last daily check');
     } finally {
       delete process.env.BACKUP_PUBLIC_KEY; delete process.env.CRON_SECRET;
     }

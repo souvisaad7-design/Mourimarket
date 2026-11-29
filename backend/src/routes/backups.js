@@ -57,10 +57,28 @@ export async function runBackup(trigger = 'cron') {
   }
 }
 
+const cronAllowed = (req) => Boolean(process.env.CRON_SECRET) && req.get('authorization') === `Bearer ${process.env.CRON_SECRET}`;
+
+/**
+ * GET /api/cron/daily – every day, by Vercel Cron. Keeps the free Supabase database awake
+ * (it pauses after 7 days without activity), tidies expired rows, and records the check.
+ * The site does this by itself: nothing depends on GitHub or on visitors.
+ */
+router.get('/cron/daily', async (req, res) => {
+  if (!cronAllowed(req)) return res.status(401).json({ error: 'unauthorized' });
+  const { rows } = await query(`SELECT (SELECT count(*) FROM users)::int AS users,
+    (SELECT count(*) FROM products WHERE status = 'approved')::int AS products`);
+  await query("DELETE FROM rate_limits WHERE reset_at < now() - interval '1 hour'");
+  await query("DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'");
+  const check = { at: new Date().toISOString(), ...rows[0] };
+  await query(`INSERT INTO app_secrets (key, value) VALUES ('daily_check', $1::jsonb)
+               ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [JSON.stringify(check)]);
+  res.json({ ok: true, ...check });
+});
+
 /** GET /api/cron/backup – Vercel Cron sends "Authorization: Bearer <CRON_SECRET>". */
 router.get('/cron/backup', async (req, res) => {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.get('authorization') !== `Bearer ${secret}`) return res.status(401).json({ error: 'unauthorized' });
+  if (!cronAllowed(req)) return res.status(401).json({ error: 'unauthorized' });
   if (!backupsConfigured()) return res.status(503).json({ error: 'backups_not_configured' });
   const log = await runBackup('cron');
   await submitAll(); // weekly: remind search engines of every public page
@@ -69,7 +87,8 @@ router.get('/cron/backup', async (req, res) => {
 
 router.get('/admin/backups', requireAuth, requireAdmin, async (_req, res) => {
   const { rows } = await query('SELECT id, created_at, trigger, ok, url, size, tables, rows, error, deleted FROM backup_log ORDER BY id DESC LIMIT 60');
-  res.json({ configured: backupsConfigured(), keepDays: KEEP_DAYS, items: rows });
+  const daily = (await query("SELECT value FROM app_secrets WHERE key = 'daily_check'")).rows[0]?.value || null;
+  res.json({ configured: backupsConfigured(), keepDays: KEEP_DAYS, items: rows, daily });
 });
 
 router.post('/admin/backups', requireAuth, requireAdmin, async (_req, res) => {

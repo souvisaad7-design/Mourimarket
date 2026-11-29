@@ -37,6 +37,11 @@ export function AdminBackups() {
         {last ? t('backups.last', { d: dateTime(last.created_at), size: kb(last.size), rows: number(last.rows) }) : t('backups.none')}
         <p className="mt-1 text-xs text-slate-500">{t('backups.schedule')}</p>
       </div>
+      {/* The daily self-check (Vercel Cron): keeps the free database awake. */}
+      <div className={`card p-4 text-sm border-s-4 ${data.daily && Date.now() - new Date(data.daily.at) < 3 * 864e5 ? 'border-emerald-500' : 'border-amber-400'}`}>
+        <p>{data.daily ? `💓 ${t('backups.daily', { d: dateTime(data.daily.at) })}` : `⏳ ${t('backups.dailyNone')}`}</p>
+        <p className="mt-1 text-xs text-slate-500">{t('backups.dailyHint')}</p>
+      </div>
       {data.items.length > 0 && (
         <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[560px] text-sm">
