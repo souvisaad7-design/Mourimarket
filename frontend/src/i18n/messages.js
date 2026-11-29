@@ -3538,6 +3538,26 @@ deepMerge(en, {
   notifications: { types: { backup_failed: '⚠️ The weekly backup failed: {error}' } },
 });
 
+// v59: e-mail provider key in the admin panel
+deepMerge(ar, { mailAdmin: { title: 'الإيميلات (استرجاع كلمة المرور)', on: 'الإيميلات تعمل. المُرسِل: {from}', off: 'الإيميلات متوقفة: من ينسى كلمة المرور يصلك طلبه هنا وعلى واتساب. لتفعيلها اتبع الخطوات:',
+  steps: 'سجّل مجاناً في brevo.com بنفس البريد المكتوب في «المُرسِل» أدناه.|افتح بريدك واضغط رابط التأكيد الذي يصلك من Brevo.|في Brevo افتح: SMTP & API ← API Keys ← Generate a new API key، وانسخ المفتاح (يبدأ بـ xkeysib-).|الصقه في الخانة أدناه واضغط «حفظ»، ثم جرّب «إرسال رسالة تجريبية».',
+  key: 'مفتاح Brevo (API key)', keyHint: 'يُحفظ مشفّراً في الخادم ولا يظهر لأحد بعد الحفظ.', keySaved: 'محفوظ (ينتهي بـ {end}). اترك الخانة فارغة للإبقاء عليه، أو الصق مفتاحاً جديداً لتغييره.',
+  from: 'المُرسِل', fromHint: 'يجب أن يكون نفس البريد المؤكَّد في Brevo.', saved: 'تم الحفظ',
+  testTitle: 'إرسال رسالة تجريبية', testSend: 'إرسال', testOk: 'أُرسلت. تفقّد البريد (وأيضاً مجلد Spam).', testFail: 'لم تُرسل. ردّ Brevo:', remove: 'حذف المفتاح المحفوظ' },
+  errors: { mail_key_format: 'هذا ليس مفتاح Brevo صحيحاً: يجب أن يبدأ بـ xkeysib-' } });
+deepMerge(fr, { mailAdmin: { title: 'E-mails (mot de passe oublié)', on: 'Les e-mails fonctionnent. Expéditeur : {from}', off: 'E-mails désactivés : les demandes de mot de passe oublié arrivent ici et sur WhatsApp. Pour les activer :',
+  steps: 'Inscrivez-vous gratuitement sur brevo.com avec l’adresse « Expéditeur » ci-dessous.|Ouvrez votre boîte mail et cliquez sur le lien de confirmation de Brevo.|Dans Brevo : SMTP & API → API Keys → Generate a new API key, copiez la clé (commence par xkeysib-).|Collez-la ci-dessous, enregistrez, puis « Envoyer un message de test ».',
+  key: 'Clé Brevo (API key)', keyHint: 'Stockée chiffrée sur le serveur, jamais réaffichée.', keySaved: 'Enregistrée (se termine par {end}). Laissez vide pour la garder, ou collez-en une nouvelle.',
+  from: 'Expéditeur', fromHint: 'Doit être l’adresse confirmée dans Brevo.', saved: 'Enregistré',
+  testTitle: 'Envoyer un message de test', testSend: 'Envoyer', testOk: 'Envoyé. Vérifiez la boîte mail (et les spams).', testFail: 'Non envoyé. Réponse de Brevo :', remove: 'Supprimer la clé enregistrée' },
+  errors: { mail_key_format: 'Ce n’est pas une clé Brevo valide : elle commence par xkeysib-' } });
+deepMerge(en, { mailAdmin: { title: 'E-mails (forgotten password)', on: 'E-mails are on. Sender: {from}', off: 'E-mails are off: forgotten-password requests reach you here and on WhatsApp. To turn them on:',
+  steps: 'Sign up for free at brevo.com with the "Sender" address below.|Open your mailbox and click the confirmation link from Brevo.|In Brevo: SMTP & API → API Keys → Generate a new API key, copy the key (starts with xkeysib-).|Paste it below, save, then "Send a test e-mail".',
+  key: 'Brevo API key', keyHint: 'Stored encrypted on the server, never shown again.', keySaved: 'Saved (ends with {end}). Leave empty to keep it, or paste a new one.',
+  from: 'Sender', fromHint: 'Must be the address confirmed in Brevo.', saved: 'Saved',
+  testTitle: 'Send a test e-mail', testSend: 'Send', testOk: 'Sent. Check the inbox (and spam).', testFail: 'Not sent. Brevo said:', remove: 'Remove the saved key' },
+  errors: { mail_key_format: 'This is not a valid Brevo key: it starts with xkeysib-' } });
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

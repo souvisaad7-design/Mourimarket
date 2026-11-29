@@ -92,6 +92,64 @@ function useSettingsDraft() {
 const fieldErr = (err) => (err?.fields ? Object.entries(err.fields).map(([f, m]) => `${f}: ${m}`).join(' · ') : null);
 
 /** General: sign-ups and automatic publishing. */
+// E-mail provider (Brevo): the admin pastes the key here; the server keeps it encrypted and never shows it again.
+function MailSection() {
+  const { t } = useI18n();
+  const { notify } = useApp();
+  const { data, reload } = useApi('/admin/mail');
+  const [key, setKey] = useState('');
+  const [from, setFrom] = useState(null);
+  const [to, setTo] = useState('');
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const [test, setTest] = useState(null);
+  if (!data) return null;
+  const fromValue = from ?? data.from;
+  const run = async (what, fn) => {
+    setBusy(what); setError(null); setTest(null);
+    try { await fn(); } catch (err) { setError(err); } finally { setBusy(null); }
+  };
+  const save = () => run('save', async () => {
+    await api('/admin/mail', { method: 'PUT', body: { key: key.trim() || undefined, from: fromValue.trim() } });
+    setKey(''); setFrom(null); reload(); notify(t('mailAdmin.saved'));
+  });
+  const remove = () => run('remove', async () => { await api('/admin/mail', { method: 'PUT', body: { removeKey: true } }); reload(); });
+  const sendTest = () => run('test', async () => {
+    try { await api('/admin/mail/test', { method: 'POST', body: { to: to.trim() || fromValue } }); setTest({ ok: true }); } catch (err) { setTest({ ok: false, detail: err.detail || err.message }); }
+  });
+  return (
+    <Section title={`📧 ${t('mailAdmin.title')}`} onSave={save} busy={busy === 'save'} error={error}>
+      <p className={`rounded-xl p-3 text-sm ${data.configured ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
+        {data.configured ? `✅ ${t('mailAdmin.on', { from: data.from })}` : `⚠️ ${t('mailAdmin.off')}`}
+      </p>
+      <ol className="ms-5 list-decimal space-y-1 text-xs leading-relaxed text-slate-600">
+        {t('mailAdmin.steps').split('|').map((x) => <li key={x}>{x}</li>)}
+      </ol>
+      <Field label={t('mailAdmin.key')} hint={data.keyEnd ? t('mailAdmin.keySaved', { end: data.keyEnd }) : t('mailAdmin.keyHint')}>
+        <input type="password" className="input font-mono text-xs" dir="ltr" autoComplete="off" maxLength={200} value={key}
+          placeholder={data.keyEnd ? `•••••••• ${data.keyEnd}` : 'xkeysib-…'} onChange={(e) => setKey(e.target.value)} />
+      </Field>
+      <Field label={t('mailAdmin.from')} hint={t('mailAdmin.fromHint')}>
+        <input type="email" className="input" dir="ltr" maxLength={120} value={fromValue} onChange={(e) => setFrom(e.target.value)} />
+      </Field>
+      {data.configured && (
+        <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+          <p className="text-sm font-semibold">{t('mailAdmin.testTitle')}</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input type="email" className="input" dir="ltr" placeholder={data.from} value={to} onChange={(e) => setTo(e.target.value)} />
+            <button type="button" className="btn-outline shrink-0" disabled={!!busy} onClick={sendTest}>{busy === 'test' ? t('common.loading') : t('mailAdmin.testSend')}</button>
+          </div>
+          {test?.ok && <p className="text-sm text-emerald-700">✅ {t('mailAdmin.testOk')}</p>}
+          {test && !test.ok && <p className="text-sm text-rose-700" dir="auto">❌ {t('mailAdmin.testFail')} <span className="font-mono text-xs" dir="ltr">{test.detail}</span></p>}
+        </div>
+      )}
+      {data.keySource === 'admin' && (
+        <button type="button" className="text-xs text-rose-700 underline" disabled={!!busy} onClick={remove}>{t('mailAdmin.remove')}</button>
+      )}
+    </Section>
+  );
+}
+
 export function AdminSettings() {
   const { t } = useI18n();
   const { s, put, loading, error, updated, providers } = useSettingsDraft();
@@ -124,6 +182,7 @@ export function AdminSettings() {
           ))}
         </Section>
       )}
+      <MailSection />
       {s.auctions && (
         <Section title={`🔨 ${t('adminAuctions.title')}`} onSave={() => save('auctions', { auctions: s.auctions })} busy={busy === 'auctions'} error={errors.auctions}>
           <Toggle checked={s.auctions.enabled} onChange={(v) => put('auctions', { enabled: v })} label={t('adminAuctions.enabled')} hint={t('auction.howSeller')} />

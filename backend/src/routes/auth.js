@@ -247,7 +247,7 @@ router.post('/forgot-password', async (req, res) => {
     z.object({ identifier: z.preprocess(clean, z.string().trim().min(1, 'required').max(160)) }),
     { identifier: req.body?.identifier ?? req.body?.email ?? req.body?.phone },
   );
-  const byEmail = identifier.includes('@') && mailEnabled();
+  const byEmail = identifier.includes('@') && (await mailEnabled());
   const { rows } = await findByIdentifier(identifier);
   const user = rows[0];
   const response = { ok: true, channel: byEmail ? 'email' : 'admin' };

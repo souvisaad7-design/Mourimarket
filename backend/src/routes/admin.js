@@ -13,6 +13,8 @@ import { removeUploads, saveFile, sendFile, upload } from '../middleware/upload.
 import { PRODUCT_FROM, PRODUCT_SELECT } from './products.js';
 import { onApproved } from '../lib/alerts.js';
 import { smsProvider } from '../lib/sms.js';
+import { mailConfig, sendMail } from '../lib/mail.js';
+import { setSecret } from '../lib/secrets.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -493,6 +495,47 @@ router.get('/settings', async (_req, res) => {
 /** PUT /admin/settings { contact?, social?, announcement?, features?, payment?, texts? } – each section replaced whole. */
 router.put('/settings', async (req, res) => {
   res.json({ settings: await saveSettings(req.body, req.user.id) });
+});
+
+// ---------- E-mail provider (Brevo): the key is write-only ----------
+
+const mailStatus = async () => {
+  const c = await mailConfig();
+  return { configured: Boolean(c.key && c.from), from: c.from, keySource: c.keySource, keyEnd: c.key ? c.key.slice(-4) : '' };
+};
+
+router.get('/mail', async (_req, res) => res.json(await mailStatus()));
+
+/** PUT /admin/mail { key?, from?, removeKey? } – a blank key keeps the saved one. */
+router.put('/mail', async (req, res) => {
+  const body = parse(z.object({
+    key: z.string().trim().max(200).optional(),
+    from: z.union([z.literal(''), z.string().trim().email().max(120)]).optional(),
+    removeKey: z.boolean().optional(),
+  }), req.body);
+  if (body.key && !/^xkeysib-[A-Za-z0-9-]{20,}$/.test(body.key)) throw badRequest('mail_key_format');
+  if (body.removeKey) await setSecret('brevo_api_key', null);
+  else if (body.key) await setSecret('brevo_api_key', body.key);
+  if (body.from !== undefined) await setSecret('mail_from', body.from);
+  res.json(await mailStatus());
+});
+
+/** POST /admin/mail/test { to } – sends a real e-mail and reports Brevo's answer. */
+router.post('/mail/test', async (req, res) => {
+  const { to } = parse(z.object({ to: z.string().trim().email().max(120) }), req.body);
+  const siteName = (await getSettings()).appearance?.siteName || 'سوق شنقيط';
+  try {
+    await sendMail({
+      to, siteName,
+      subject: `${siteName} – رسالة تجريبية / Message de test`,
+      text: `هذه رسالة تجريبية: إيميلات ${siteName} تعمل.
+Ceci est un message de test : les e-mails de ${siteName} fonctionnent.`,
+      html: `<div dir="rtl" style="font-family:sans-serif"><p>✅ هذه رسالة تجريبية: إيميلات <b>${siteName}</b> تعمل.</p></div><div dir="ltr" style="font-family:sans-serif;color:#555">Test message: e-mails from ${siteName} work.</div>`,
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(502).json({ ok: false, error: err.message === 'mail_disabled' ? 'mail_disabled' : 'mail_failed', detail: err.message.slice(0, 300) });
+  }
 });
 
 // ---------- The admin's own account (login email + password) ----------

@@ -12,8 +12,9 @@ export function setToken(token) {
 }
 
 export class ApiError extends Error {
-  constructor(status, code, fields) {
+  constructor(status, code, fields, detail) {
     super(code);
+    this.detail = detail; // extra explanation from the server, e.g. the e-mail provider's answer
     this.status = status;
     this.code = code;
     this.fields = fields || {};
@@ -50,7 +51,7 @@ export async function api(path, { method = 'GET', body, query } = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && token) window.dispatchEvent(new Event('mm:unauthorized'));
-    throw new ApiError(res.status, data.error || 'server_error', data.fields);
+    throw new ApiError(res.status, data.error || 'server_error', data.fields, data.detail);
   }
   return data;
 }

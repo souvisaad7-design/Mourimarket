@@ -3101,6 +3101,43 @@ describe('Search engine verification and password e-mails', () => {
   });
 });
 
+describe('E-mail key in the admin panel', () => {
+  it('stores the Brevo key encrypted, never returns it, and sends a test e-mail with it', async () => {
+    const { setMailSender } = await import('../src/lib/mail.js');
+    const sent = [];
+    setMailSender(async (p, key) => { sent.push({ p, key }); });
+    const admin = await login('admin@souk-chinguetti.mr', 'Admin12345');
+    const off = await call('/api/admin/mail', { token: admin });
+    assert.equal(off.data.configured, false);
+    assert.equal((await call('/api/admin/mail', { token: await login('buyer@example.mr') })).status, 403);
+    assert.equal((await call('/api/admin/mail', { method: 'PUT', token: admin, body: { key: 'not-a-key' } })).data.error, 'mail_key_format');
+    const key = 'xkeysib-0123456789abcdef0123456789abcdef-AbCdEf';
+    const on = await call('/api/admin/mail', { method: 'PUT', token: admin, body: { key, from: 'owner@example.mr' } });
+    assert.equal(on.status, 200);
+    assert.deepEqual(on.data, { configured: true, from: 'owner@example.mr', keySource: 'admin', keyEnd: 'CdEf' });
+    assert.ok(!JSON.stringify(on.data).includes('0123456789abcdef'), 'the key is never sent back');
+    const stored = (await pool.query("SELECT value FROM app_secrets WHERE key = 'brevo_api_key'")).rows[0].value;
+    assert.ok(!stored.includes('0123456789abcdef'), 'stored encrypted');
+    // Blank key keeps the saved one.
+    assert.equal((await call('/api/admin/mail', { method: 'PUT', token: admin, body: { from: 'owner@example.mr' } })).data.keyEnd, 'CdEf');
+    const t = await call('/api/admin/mail/test', { method: 'POST', token: admin, body: { to: 'someone@example.mr' } });
+    assert.equal(t.status, 200);
+    assert.equal(sent.at(-1).key, key);
+    assert.equal(sent.at(-1).p.sender.email, 'owner@example.mr');
+    assert.equal(sent.at(-1).p.to[0].email, 'someone@example.mr');
+    // Forgot-password now uses e-mail.
+    assert.equal((await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: 'buyer@example.mr' } })).data.channel, 'email');
+    // The provider's refusal is shown to the admin.
+    setMailSender(async () => { throw new Error('Brevo 400: sender not valid'); });
+    const bad = await call('/api/admin/mail/test', { method: 'POST', token: admin, body: { to: 'someone@example.mr' } });
+    assert.equal(bad.status, 502);
+    assert.match(bad.data.detail, /sender not valid/);
+    const removed = await call('/api/admin/mail', { method: 'PUT', token: admin, body: { removeKey: true, from: '' } });
+    assert.equal(removed.data.configured, false);
+    assert.equal((await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: 'buyer@example.mr' } })).data.channel, 'admin');
+  });
+});
+
 describe('IndexNow', () => {
   it('serves its ownership key file and tells search engines about a listing when it goes live', async () => {
     const { indexNowKey, setIndexNowSender } = await import('../src/lib/indexnow.js');
