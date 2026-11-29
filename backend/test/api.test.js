@@ -3197,6 +3197,22 @@ describe('Automatic encrypted backups', () => {
       assert.equal(d.status, 200);
       const daily = (await call('/api/admin/backups', { token: admin })).data.daily;
       assert.ok(daily.users >= 5 && daily.at, 'the admin sees the last daily check');
+      assert.equal(daily.mail, 'off', 'no e-mail key: nothing checked');
+      const { setMailChecker } = await import('../src/lib/mail.js');
+      const { setSecret } = await import('../src/lib/secrets.js');
+      const used = [];
+      setMailChecker(async (key) => { used.push(key); return 401; });
+      await setSecret('brevo_api_key', 'xkeysib-dailycheck0000000000000000');
+      try {
+        await fetch(`${base}/api/cron/daily`, { headers: { Authorization: 'Bearer cron-test-secret' } });
+        await fetch(`${base}/api/cron/daily`, { headers: { Authorization: 'Bearer cron-test-secret' } });
+        assert.deepEqual(used, ['xkeysib-dailycheck0000000000000000', 'xkeysib-dailycheck0000000000000000'], 'the key is used every day');
+        assert.equal((await call('/api/admin/backups', { token: admin })).data.daily.mail, 'failed:401');
+        const { rows: alerts } = await pool.query("SELECT 1 FROM notifications WHERE type = 'mail_key_failed'");
+        assert.equal(alerts.length, (await pool.query("SELECT 1 FROM users WHERE role = 'admin' AND is_active")).rowCount, 'admins told once, not every day');
+      } finally {
+        await setSecret('brevo_api_key', null);
+      }
     } finally {
       delete process.env.BACKUP_PUBLIC_KEY; delete process.env.CRON_SECRET;
     }

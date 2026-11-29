@@ -1,6 +1,6 @@
 // Alerts that bring people back: saved searches ("tell me about any Hilux in Nouakchott under 400,000")
-import { submitPaths } from './indexnow.js';
 // and price drops on listings in their favourites.
+import { submitPaths } from './indexnow.js';
 import { query } from '../db.js';
 import { normalize, searchTerms, termAlternatives } from './search.js';
 import { notify } from './notify.js';

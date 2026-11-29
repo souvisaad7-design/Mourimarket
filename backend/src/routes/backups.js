@@ -1,5 +1,4 @@
 // Backups made by the site itself (see lib/backup.js):
-import { submitAll } from '../lib/indexnow.js';
 //   GET  /api/cron/backup      – called every week by Vercel Cron (Authorization: Bearer CRON_SECRET)
 //   GET  /api/admin/backups    – the list, for the admin
 //   POST /api/admin/backups    – "back up now"
@@ -11,6 +10,8 @@ import { query } from '../db.js';
 import { dumpDatabase, encryptBackup } from '../lib/backup.js';
 import { forbidden } from '../lib/http.js';
 import { notify } from '../lib/notify.js';
+import { submitAll } from '../lib/indexnow.js';
+import { checkMailKey } from '../lib/mail.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -70,7 +71,14 @@ router.get('/cron/daily', async (req, res) => {
     (SELECT count(*) FROM products WHERE status = 'approved')::int AS products`);
   await query("DELETE FROM rate_limits WHERE reset_at < now() - interval '1 hour'");
   await query("DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'");
-  const check = { at: new Date().toISOString(), ...rows[0] };
+  const mail = await checkMailKey();
+  const before = (await query("SELECT value FROM app_secrets WHERE key = 'daily_check'")).rows[0]?.value;
+  if (mail.startsWith('failed:401') && !String(before?.mail || '').startsWith('failed:401')) {
+    // The e-mail key stopped working (expired or deleted in Brevo): tell the admins once.
+    const { rows: admins } = await query("SELECT id FROM users WHERE role = 'admin' AND is_active");
+    for (const a of admins) await notify(a.id, 'mail_key_failed', {}, '/admin/settings').catch(() => {});
+  }
+  const check = { at: new Date().toISOString(), ...rows[0], mail };
   await query(`INSERT INTO app_secrets (key, value) VALUES ('daily_check', $1::jsonb)
                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [JSON.stringify(check)]);
   res.json({ ok: true, ...check });

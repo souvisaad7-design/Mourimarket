@@ -40,6 +40,11 @@ export function AdminBackups() {
       {/* The daily self-check (Vercel Cron): keeps the free database awake. */}
       <div className={`card p-4 text-sm border-s-4 ${data.daily && Date.now() - new Date(data.daily.at) < 3 * 864e5 ? 'border-emerald-500' : 'border-amber-400'}`}>
         <p>{data.daily ? `💓 ${t('backups.daily', { d: dateTime(data.daily.at) })}` : `⏳ ${t('backups.dailyNone')}`}</p>
+        {data.daily?.mail && data.daily.mail !== 'off' && (
+          <p className={`mt-1 ${data.daily.mail === 'ok' ? 'text-emerald-700' : 'text-rose-700'}`}>
+            {data.daily.mail === 'ok' ? `📧 ${t('backups.mailOk')}` : `📧 ${t('backups.mailFailed')} (${data.daily.mail.replace('failed:', '')})`}
+          </p>
+        )}
         <p className="mt-1 text-xs text-slate-500">{t('backups.dailyHint')}</p>
       </div>
       {data.items.length > 0 && (

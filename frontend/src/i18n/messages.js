@@ -3566,6 +3566,14 @@ deepMerge(fr, { backups: { daily: 'Dernière vérification quotidienne automatiq
 deepMerge(en, { backups: { daily: 'Last automatic daily check: {d} — the database is up.', dailyNone: 'The daily check has not run yet (within 24 hours).',
   dailyHint: 'Every day the site queries its own database so it is never paused (the free plan pauses it after 7 days without activity) and tidies expired data.' } });
 
+// v61: e-mail key kept alive by the daily check
+deepMerge(ar, { backups: { mailOk: 'مفتاح الإيميلات (Brevo) يعمل، ويُستعمل يومياً فلا تنتهي صلاحيته.', mailFailed: 'مفتاح الإيميلات لا يعمل: أنشئ مفتاحاً جديداً في Brevo وضعه في إعدادات الموقع ← الإيميلات' },
+  notifications: { types: { mail_key_failed: 'مفتاح الإيميلات (Brevo) توقف عن العمل: ضع مفتاحاً جديداً في إعدادات الموقع' } } });
+deepMerge(fr, { backups: { mailOk: 'La clé e-mail (Brevo) fonctionne ; elle est utilisée chaque jour et n’expire donc pas.', mailFailed: 'La clé e-mail ne fonctionne plus : créez-en une nouvelle dans Brevo et collez-la dans Paramètres → E-mails' },
+  notifications: { types: { mail_key_failed: 'La clé e-mail (Brevo) ne fonctionne plus : collez-en une nouvelle dans les paramètres' } } });
+deepMerge(en, { backups: { mailOk: 'The e-mail key (Brevo) works; it is used every day so it never expires.', mailFailed: 'The e-mail key no longer works: create a new one in Brevo and paste it in Settings → E-mails' },
+  notifications: { types: { mail_key_failed: 'The e-mail key (Brevo) stopped working: paste a new one in the settings' } } });
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

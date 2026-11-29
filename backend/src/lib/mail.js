@@ -33,6 +33,26 @@ let sender = async (payload, key) => {
 };
 export function setMailSender(fn) { sender = fn; }
 
+// Brevo deletes API keys unused for 90 days: the daily self-check reads the account with the key
+// (no e-mail is sent), which keeps it alive and tells the admin early if it stopped working.
+let checker = async (key) => {
+  const r = await fetch('https://api.brevo.com/v3/account', { headers: { 'api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  return r.status;
+};
+export function setMailChecker(fn) { checker = fn; }
+
+/** 'off' (no key), 'ok', or 'failed:<status>'. Never throws. */
+export async function checkMailKey() {
+  const c = await mailConfig();
+  if (!c.key) return 'off';
+  try {
+    const status = await checker(c.key);
+    return status >= 200 && status < 300 ? 'ok' : `failed:${status}`;
+  } catch (err) {
+    return `failed:${err.name === 'TimeoutError' ? 'timeout' : 'network'}`;
+  }
+}
+
 /** Send one e-mail. Throws if it is off or the provider refuses it. */
 export async function sendMail({ to, subject, text, html, siteName }) {
   const c = await mailConfig();
