@@ -1,5 +1,6 @@
 // Admin → Backups: the weekly encrypted copies the site makes of its database, and "back up now".
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ErrorBox, Spinner } from '../../components/ui.jsx';
 import { useApp } from '../../context/AppContext.jsx';
 import { useI18n } from '../../i18n/index.jsx';
@@ -7,6 +8,25 @@ import { api } from '../../lib/api.js';
 import { useApi, useDocumentTitle } from '../../lib/hooks.js';
 
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+// One usage bar: label, used / limit, percentage in words (never colour alone).
+function Meter({ label, hint, bytes, limit, warnAt }) {
+  const { t } = useI18n();
+  const pct = Math.min(100, Math.round((bytes / limit) * 100));
+  const warn = bytes >= limit * warnAt;
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+        <span className="font-semibold">{label}</span>
+        <span dir="ltr" className="tabular-nums text-slate-600">{kb(bytes)} / {kb(limit)} · {pct}%</span>
+      </div>
+      <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+        <div className={`h-full rounded-full ${warn ? 'bg-amber-500' : 'bg-emerald-600'}`} style={{ width: `${Math.max(pct, 1)}%` }} />
+      </div>
+      <p className={`mt-1 text-xs ${warn ? 'font-semibold text-amber-800' : 'text-slate-500'}`}>{warn ? `⚠️ ${t('health.nearlyFull')}` : hint}</p>
+    </div>
+  );
+}
 
 export function AdminBackups() {
   const { t, dateTime, number } = useI18n();
@@ -32,6 +52,26 @@ export function AdminBackups() {
         <button type="button" className="btn-primary" disabled={busy || !data.configured} onClick={runNow}>{busy ? t('common.loading') : `⬇️ ${t('backups.now')}`}</button>
       </div>
       {!data.configured && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">⚠️ {t('backups.notConfigured')}</p>}
+      {data.alerts?.myEmailPlaceholder && (
+        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">⚠️ {t('health.placeholderEmail')} <Link to="/admin/account" className="link font-semibold">{t('health.changeEmail')}</Link></p>
+      )}
+      {data.storage && (
+        <section className="card space-y-4 p-4">
+          <h2 className="font-bold">💾 {t('health.storageTitle')}</h2>
+          <Meter label={t('health.db')} hint={t('health.dbHint', { photos: number(data.storage.photos.count), size: kb(data.storage.photos.bytes) })} bytes={data.storage.db.bytes} limit={data.storage.db.limit} warnAt={data.warnAt} />
+          {data.storage.blob && <Meter label={t('health.blob')} hint={t('health.blobHint', { n: number(data.storage.blob.count) })} bytes={data.storage.blob.bytes} limit={data.storage.blob.limit} warnAt={data.warnAt} />}
+          <p className="text-xs text-slate-500">{t('health.storageNote')}</p>
+        </section>
+      )}
+      {data.alerts && (
+        <section className="card p-4 text-sm">
+          <h2 className="font-bold">📧 {t('health.alertsTitle')}</h2>
+          {data.alerts.mailOn && data.alerts.to.length
+            ? <p className="mt-1">{t('health.alertsTo')} <span dir="ltr" className="font-mono text-xs">{data.alerts.to.join(', ')}</span></p>
+            : <p className="mt-1 text-amber-800">{t('health.alertsOff')}</p>}
+          <p className="mt-1 text-xs text-slate-500">{t('health.alertsWhat')}</p>
+        </section>
+      )}
       <ErrorBox error={runError} />
       <div className={`card p-4 text-sm ${last ? 'border-s-4 border-emerald-500' : 'border-s-4 border-amber-400'}`}>
         {last ? t('backups.last', { d: dateTime(last.created_at), size: kb(last.size), rows: number(last.rows) }) : t('backups.none')}

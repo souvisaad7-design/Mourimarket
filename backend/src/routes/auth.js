@@ -17,6 +17,8 @@ import { removeUploads, saveFile, upload } from '../middleware/upload.js';
 import { topicFor } from '../lib/realtime.js';
 import { notify } from '../lib/notify.js';
 import { mailEnabled, sendMail } from '../lib/mail.js';
+import { emailAdmins } from '../lib/adminAlerts.js';
+import { waitUntil } from '@vercel/functions';
 
 const router = Router();
 
@@ -284,6 +286,10 @@ router.post('/forgot-password', async (req, res) => {
       for (const a of admins) {
         await notify(a.id, 'password_reset_request', { userId: user.id, name: full.name, phone: full.phone || '' }, `/admin/users?q=${encodeURIComponent(search)}`);
       }
+      // In the background: the answer must take the same time whether the account exists or not.
+      const mailed = emailAdmins({ subject: 'طلب استرجاع كلمة مرور', link: `/admin/users?q=${encodeURIComponent(search)}`,
+        lines: [`${full.name} نسي كلمة المرور ويطلب المساعدة.`, 'افتح لوحة الإدارة ← المستخدمون، وضع له كلمة مرور جديدة، ثم أرسلها له على واتساب.'] });
+      try { waitUntil(mailed); } catch { /* not on Vercel */ }
     }
   }
   res.json(response);

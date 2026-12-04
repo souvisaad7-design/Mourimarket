@@ -3138,6 +3138,63 @@ describe('E-mail key in the admin panel', () => {
   });
 });
 
+describe('Site health: storage and admin e-mail alerts', () => {
+  it('shows space used, warns near the limit, and e-mails the admins (once, not every day)', async () => {
+    const { setMailSender, setMailChecker } = await import('../src/lib/mail.js');
+    const { setSecret } = await import('../src/lib/secrets.js');
+    setMailChecker(async () => 200); // no network in tests
+    const { setBlobLister, LIMITS } = await import('../src/lib/storage.js');
+    const sent = [];
+    setMailSender(async (p) => { sent.push(p); });
+    setBlobLister(async () => ({ bytes: Math.round(LIMITS.blob * 0.9), count: 3 }));
+    const admin = await login('admin@souk-chinguetti.mr', 'Admin12345');
+    process.env.CRON_SECRET = 'cron-health';
+    const daily = () => fetch(`${base}/api/cron/daily`, { headers: { Authorization: 'Bearer cron-health' } });
+    try {
+      // Without the e-mail provider: no e-mail, but the in-site warning and the meters work.
+      let page = (await call('/api/admin/backups', { token: admin })).data;
+      assert.ok(page.storage.db.bytes > 0 && page.storage.db.limit === LIMITS.db);
+      assert.equal(page.storage.blob.count, 3);
+      assert.equal(page.alerts.mailOn, false);
+      assert.equal(page.alerts.myEmailPlaceholder, true, 'the installed admin address is flagged');
+      assert.equal((await daily()).status, 200);
+      assert.equal(sent.length, 0);
+      const warn = await pool.query("SELECT count(*)::int AS n FROM notifications WHERE type = 'storage_warning'");
+      assert.ok(warn.rows[0].n >= 1, 'admins warned in the site');
+
+      // With the provider and a real admin address.
+      await setSecret('brevo_api_key', 'xkeysib-health000000000000000000000');
+      await setSecret('mail_from', 'owner@example.mr');
+      await pool.query("UPDATE users SET email = 'boss@example.mr' WHERE email = 'admin@souk-chinguetti.mr'");
+      const boss = await login('boss@example.mr', 'Admin12345');
+      page = (await call('/api/admin/backups', { token: boss })).data;
+      assert.deepEqual(page.alerts.to.sort(), ['boss@example.mr', 'owner@example.mr']);
+      assert.equal(page.alerts.myEmailPlaceholder, false);
+      await pool.query("UPDATE products SET status = 'pending' WHERE id = (SELECT id FROM products WHERE status = 'approved' LIMIT 1)");
+      await daily();
+      const subjects = sent.map((p) => p.subject);
+      assert.ok(subjects.some((x) => x.includes('المساحة')), 'storage e-mail');
+      assert.ok(subjects.some((x) => x.includes('ما ينتظرك')), 'morning summary');
+      assert.ok(sent.find((p) => p.subject.includes('ما ينتظرك')).textContent.includes('إعلانات تنتظر المراجعة'));
+      const before = sent.length;
+      await daily();
+      assert.equal(sent.length, before, 'not repeated the same day');
+
+      // A forgotten password asked by phone reaches the admins by e-mail too.
+      const phone = (await pool.query("SELECT phone FROM users WHERE email = 'sidi@example.mr'")).rows[0].phone;
+      await pool.query("DELETE FROM notifications WHERE type = 'password_reset_request'"); // earlier tests asked within the hour
+      await call('/api/auth/forgot-password', { method: 'POST', body: { identifier: phone } });
+      await new Promise((r) => setTimeout(r, 300));
+      assert.ok(sent.slice(before).some((p) => p.subject.includes('استرجاع كلمة مرور')));
+    } finally {
+      setBlobLister(async () => null);
+      await setSecret('brevo_api_key', null); await setSecret('mail_from', null);
+      await pool.query("UPDATE users SET email = 'admin@souk-chinguetti.mr' WHERE email = 'boss@example.mr'");
+      delete process.env.CRON_SECRET;
+    }
+  });
+});
+
 describe('IndexNow', () => {
   it('serves its ownership key file and tells search engines about a listing when it goes live', async () => {
     const { indexNowKey, setIndexNowSender } = await import('../src/lib/indexnow.js');
@@ -3191,7 +3248,6 @@ describe('Automatic encrypted backups', () => {
       const list = (await call('/api/admin/backups', { token: admin })).data;
       assert.equal(list.configured, true);
       assert.deepEqual(list.items.slice(0, 2).map((b) => b.trigger), ['admin', 'cron']);
-      assert.equal(list.daily, null);
       assert.equal((await fetch(`${base}/api/cron/daily`)).status, 401, 'daily check needs the secret');
       const d = await fetch(`${base}/api/cron/daily`, { headers: { Authorization: 'Bearer cron-test-secret' } });
       assert.equal(d.status, 200);

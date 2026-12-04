@@ -3574,6 +3574,32 @@ deepMerge(fr, { backups: { mailOk: 'La clé e-mail (Brevo) fonctionne ; elle est
 deepMerge(en, { backups: { mailOk: 'The e-mail key (Brevo) works; it is used every day so it never expires.', mailFailed: 'The e-mail key no longer works: create a new one in Brevo and paste it in Settings → E-mails' },
   notifications: { types: { mail_key_failed: 'The e-mail key (Brevo) stopped working: paste a new one in the settings' } } });
 
+// v62: site health (storage, admin e-mail alerts)
+deepMerge(ar, { health: { storageTitle: 'المساحة المجانية', db: 'قاعدة البيانات (الحسابات، الإعلانات وصورها)', dbHint: 'منها صور الإعلانات: {photos} صورة ({size}).',
+  blob: 'ملفات الفيديو والنسخ الاحتياطية', blobHint: '{n} ملف.', nearlyFull: 'تقترب من الامتلاء: أخبر المطوّر لنقرر الحل (حذف القديم أو خطة أكبر). لا شيء يُحذف تلقائياً.',
+  storageNote: 'تُقاس كل يوم، وتصلك رسالة إن تجاوزت 80٪. الحدود هي حدود الخطط المجانية الحالية وقد تتغير.',
+  alertsTitle: 'تنبيهات الإيميل', alertsTo: 'تُرسل إلى:', alertsOff: 'متوقفة: فعّل الإيميلات في إعدادات الموقع ← الإيميلات.',
+  alertsWhat: 'ملخص صباحي بما ينتظر المراجعة، طلبات نسيان كلمة المرور، فشل نسخة احتياطية، واقتراب امتلاء المساحة.',
+  placeholderEmail: 'بريد حسابك (المدير) ليس بريداً حقيقياً، فلن يصلك رابط استرجاع كلمة المرور إن نسيتها.', changeEmail: 'غيّره الآن ←' },
+  backups: { title: 'النسخ الاحتياطية وصحة الموقع' }, admin: { backups: 'النسخ وصحة الموقع' },
+  notifications: { types: { storage_warning: 'المساحة المجانية للموقع تقترب من الامتلاء: افتح «النسخ الاحتياطية وصحة الموقع»' } } });
+deepMerge(fr, { health: { storageTitle: 'Espace gratuit', db: 'Base de données (comptes, annonces et leurs photos)', dbHint: 'Dont photos des annonces : {photos} photos ({size}).',
+  blob: 'Vidéos et sauvegardes', blobHint: '{n} fichiers.', nearlyFull: 'Bientôt plein : prévenez le développeur pour choisir la solution (supprimer l’ancien ou un plan plus grand). Rien n’est supprimé automatiquement.',
+  storageNote: 'Mesuré chaque jour ; un e-mail vous prévient au-delà de 80 %. Limites des plans gratuits actuels, susceptibles de changer.',
+  alertsTitle: 'Alertes par e-mail', alertsTo: 'Envoyées à :', alertsOff: 'Désactivées : activez les e-mails dans Paramètres du site → E-mails.',
+  alertsWhat: 'Résumé matinal de ce qui attend la modération, demandes de mot de passe oublié, sauvegarde échouée, espace presque plein.',
+  placeholderEmail: 'L’adresse de votre compte administrateur n’est pas une vraie adresse : vous ne pourriez pas réinitialiser votre mot de passe.', changeEmail: 'La changer →' },
+  backups: { title: 'Sauvegardes et santé du site' }, admin: { backups: 'Sauvegardes et santé' },
+  notifications: { types: { storage_warning: 'L’espace gratuit du site est presque plein : ouvrez « Sauvegardes et santé du site »' } } });
+deepMerge(en, { health: { storageTitle: 'Free space', db: 'Database (accounts, listings and their photos)', dbHint: 'Of which listing photos: {photos} photos ({size}).',
+  blob: 'Videos and backups', blobHint: '{n} files.', nearlyFull: 'Nearly full: tell the developer so we choose the fix (delete old data or a bigger plan). Nothing is deleted automatically.',
+  storageNote: 'Measured every day; you get an e-mail above 80%. These are the current free-plan limits and may change.',
+  alertsTitle: 'E-mail alerts', alertsTo: 'Sent to:', alertsOff: 'Off: turn on e-mails in Site settings → E-mails.',
+  alertsWhat: 'Morning summary of what waits for review, forgotten-password requests, failed backups, space running out.',
+  placeholderEmail: 'Your admin account’s address is not a real mailbox: you could not reset your password.', changeEmail: 'Change it →' },
+  backups: { title: 'Backups & site health' }, admin: { backups: 'Backups & health' },
+  notifications: { types: { storage_warning: 'The site’s free space is nearly full: open “Backups & site health”' } } });
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

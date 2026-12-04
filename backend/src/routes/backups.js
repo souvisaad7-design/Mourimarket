@@ -11,7 +11,9 @@ import { dumpDatabase, encryptBackup } from '../lib/backup.js';
 import { forbidden } from '../lib/http.js';
 import { notify } from '../lib/notify.js';
 import { submitAll } from '../lib/indexnow.js';
-import { checkMailKey } from '../lib/mail.js';
+import { checkMailKey, mailConfig } from '../lib/mail.js';
+import { adminRecipients, emailAdmins, isPlaceholderEmail } from '../lib/adminAlerts.js';
+import { storageUsage, WARN_AT } from '../lib/storage.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -54,6 +56,8 @@ export async function runBackup(trigger = 'cron') {
     // The admins hear about a failed backup.
     const { rows: admins } = await query("SELECT id FROM users WHERE role = 'admin' AND is_active");
     for (const a of admins) await notify(a.id, 'backup_failed', { error: String(err.message).slice(0, 120) }, '/admin/backups').catch(() => {});
+    await emailAdmins({ key: 'backup', everyHours: 12, subject: 'فشلت النسخة الاحتياطية', link: '/admin/backups',
+      lines: ['لم تنجح النسخة الاحتياطية الأسبوعية للموقع.', `السبب: ${String(err.message).slice(0, 160)}`, 'افتح لوحة الإدارة ← النسخ الاحتياطية واضغط «نسخة الآن» للمحاولة من جديد.'] });
     return log[0];
   }
 }
@@ -78,7 +82,34 @@ router.get('/cron/daily', async (req, res) => {
     const { rows: admins } = await query("SELECT id FROM users WHERE role = 'admin' AND is_active");
     for (const a of admins) await notify(a.id, 'mail_key_failed', {}, '/admin/settings').catch(() => {});
   }
-  const check = { at: new Date().toISOString(), ...rows[0], mail };
+  // Space left on the free plans: warn the admins (in the site + by e-mail, at most once a week).
+  const storage = await storageUsage();
+  const full = [['db', storage.db], ['blob', storage.blob]].filter(([, u]) => u && u.bytes >= u.limit * WARN_AT);
+  if (full.length) {
+    const pct = (u) => Math.round((u.bytes / u.limit) * 100);
+    const { rowCount: recent } = await query("SELECT 1 FROM notifications WHERE type = 'storage_warning' AND created_at > now() - interval '7 days' LIMIT 1");
+    if (!recent) {
+      const { rows: admins } = await query("SELECT id FROM users WHERE role = 'admin' AND is_active");
+      const data = Object.fromEntries(full.map(([k, u]) => [k, pct(u)]));
+      for (const a of admins) await notify(a.id, 'storage_warning', data, '/admin/backups').catch(() => {});
+    }
+    await emailAdmins({ key: 'storage', everyHours: 24 * 7, subject: 'المساحة المجانية تقترب من الامتلاء', link: '/admin/backups',
+      lines: ['المساحة المجانية للموقع تقترب من الامتلاء:',
+        ...full.map(([k, u]) => `${k === 'db' ? 'قاعدة البيانات (الإعلانات وصورها)' : 'ملفات الفيديو والنسخ الاحتياطية'}: ${pct(u)}٪`),
+        'افتح لوحة الإدارة ← النسخ الاحتياطية لترى التفاصيل. لا شيء يُحذف تلقائياً.'] });
+  }
+  // Daily summary for the admins: what waits for them (only when something does).
+  const { rows: [todo] } = await query(`SELECT
+    (SELECT count(*) FROM products WHERE status = 'pending')::int AS listings,
+    (SELECT count(*) FROM users WHERE merchant_status = 'pending')::int AS merchants,
+    (SELECT count(*) FROM reports WHERE status = 'open')::int AS reports,
+    (SELECT count(*) FROM upgrade_requests WHERE status = 'pending')::int AS upgrades`);
+  const todoLines = [[todo.listings, 'إعلانات تنتظر المراجعة'], [todo.merchants, 'طلبات تجار'], [todo.reports, 'بلاغات مفتوحة'], [todo.upgrades, 'طلبات توثيق أو تمييز']]
+    .filter(([n]) => n > 0).map(([n, label]) => `• ${n} ${label}`);
+  if (todoLines.length) {
+    await emailAdmins({ key: 'digest', everyHours: 20, subject: 'ما ينتظرك اليوم', link: '/admin', lines: ['صباح الخير 👋 هذا ما ينتظرك في الموقع:', ...todoLines] });
+  }
+  const check = { at: new Date().toISOString(), ...rows[0], mail, storage };
   await query(`INSERT INTO app_secrets (key, value) VALUES ('daily_check', $1::jsonb)
                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [JSON.stringify(check)]);
   res.json({ ok: true, ...check });
@@ -93,10 +124,16 @@ router.get('/cron/backup', async (req, res) => {
   res.status(log.ok ? 200 : 500).json({ ok: log.ok, id: log.id });
 });
 
-router.get('/admin/backups', requireAuth, requireAdmin, async (_req, res) => {
+router.get('/admin/backups', requireAuth, requireAdmin, async (req, res) => {
   const { rows } = await query('SELECT id, created_at, trigger, ok, url, size, tables, rows, error, deleted FROM backup_log ORDER BY id DESC LIMIT 60');
   const daily = (await query("SELECT value FROM app_secrets WHERE key = 'daily_check'")).rows[0]?.value || null;
-  res.json({ configured: backupsConfigured(), keepDays: KEEP_DAYS, items: rows, daily });
+  const me = (await query('SELECT email FROM users WHERE id = $1', [req.user.id])).rows[0];
+  const { key: mailKey } = await mailConfig();
+  res.json({
+    configured: backupsConfigured(), keepDays: KEEP_DAYS, items: rows, daily,
+    storage: await storageUsage(), warnAt: WARN_AT,
+    alerts: { mailOn: Boolean(mailKey), to: mailKey ? await adminRecipients() : [], myEmailPlaceholder: isPlaceholderEmail(me?.email) },
+  });
 });
 
 router.post('/admin/backups', requireAuth, requireAdmin, async (_req, res) => {
