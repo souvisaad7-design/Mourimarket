@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import HeroCarousel from '../components/HeroCarousel.jsx';
 import { PushBanner } from '../components/PushPrompt.jsx';
 import { ProductGrid, ProductGridSkeleton } from '../components/ProductCard.jsx';
-import { CategoryIcon, EmptyState, Icon, VerifiedBadge, useCityName } from '../components/ui.jsx';
+import { CategoryVisual, EmptyState, Icon, VerifiedBadge, useCityName } from '../components/ui.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
@@ -22,8 +22,8 @@ export function CategoryTiles({ categories }) {
       <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-3 sm:overflow-visible sm:px-0 lg:grid-cols-9">
         {categories.map((c) => (
           <Link key={c.id} to={`/products?category=${c.slug}`}
-            className="group flex w-[5.5rem] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-slate-100/70 px-1.5 py-2 text-center transition hover:-translate-y-1 hover:border-brand-300 hover:bg-surface hover:shadow-md sm:w-auto sm:gap-2 sm:px-2 sm:py-4">
-            <span className="text-[2rem] leading-none drop-shadow-sm transition group-hover:scale-110 sm:text-5xl" aria-hidden="true"><CategoryIcon icon={c.icon} /></span>
+            className="group flex w-[5.5rem] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-slate-100/70 p-1.5 text-center transition hover:-translate-y-1 hover:border-brand-300 hover:bg-surface hover:shadow-md sm:w-auto sm:gap-2 sm:p-2">
+            <span className="block aspect-square w-full overflow-hidden rounded-xl" aria-hidden="true"><CategoryVisual category={c} className="h-full w-full transition duration-300 group-hover:scale-110" /></span>
             <span className="text-[11px] font-bold leading-tight text-slate-800 sm:text-xs">{tl(c)}</span>
           </Link>
         ))}

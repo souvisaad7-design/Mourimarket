@@ -292,6 +292,20 @@ function PhoneGlyph() {
 const SIMPLE_ICONS = { '📱': PhoneGlyph, '📲': PhoneGlyph };
 
 /** A category's icon (an emoji chosen by the admin), with a cleaner drawing where the emoji is too busy. */
+/** Real photos for the built-in categories (static files, no storage cost). Other categories keep their icon. */
+const CATEGORY_PHOTOS = new Set(['vehicles', 'phones-electronics', 'fashion', 'real-estate', 'home-furniture',
+  'computers', 'tools-equipment', 'services', 'other', 'livestock']);
+export function categoryPhoto(slug) {
+  return CATEGORY_PHOTOS.has(slug) ? `/categories/${slug}.webp` : null;
+}
+
+/** A category's photo when it has one, else its icon inside the same box. */
+export function CategoryVisual({ category, className = '' }) {
+  const src = categoryPhoto(category?.slug);
+  if (src) return <img src={src} alt="" width="256" height="256" loading="lazy" decoding="async" className={`object-cover ${className}`} />;
+  return <span className={`flex items-center justify-center bg-brand-50 text-3xl ${className}`}><CategoryIcon icon={category?.icon} /></span>;
+}
+
 export function CategoryIcon({ icon }) {
   const Simple = SIMPLE_ICONS[(icon || '').replace(/\uFE0F/g, '')];
   return Simple ? <Simple /> : icon || null;

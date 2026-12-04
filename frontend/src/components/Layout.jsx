@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { LANGS } from '../i18n/langs.js';
 import { InstallPrompt, OfflineBanner, ThemeToggle } from './AppChrome.jsx';
 import { SearchBar } from './SearchBar.jsx';
-import { Avatar, CategoryIcon, Icon, Logo, SiteMark , Spinner } from './ui.jsx';
+import { Avatar, CategoryVisual, Icon, Logo, SiteMark , Spinner } from './ui.jsx';
 import { DataSaverToggle } from './DataSaver.jsx';
 import { featureOn } from '../lib/modules.js';
 import { liteOn, setLite } from '../lib/dataSaver.js';
@@ -221,7 +221,7 @@ function CategoriesMenu({ navCls }) {
         <div role="menu" className="card absolute start-0 top-full z-40 mt-2 grid w-[34rem] animate-fade-in grid-cols-3 gap-1 p-2">
           {categories.map((c) => (
             <Link key={c.id} role="menuitem" to={`/products?category=${c.slug}`} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50">
-              <span className="text-xl" aria-hidden="true"><CategoryIcon icon={c.icon} /></span>{tl(c)}
+              <span className="h-8 w-8 shrink-0 overflow-hidden rounded-lg" aria-hidden="true"><CategoryVisual category={c} className="h-full w-full !text-xl" /></span>{tl(c)}
             </Link>
           ))}
           <Link to="/categories" className="col-span-3 mt-1 rounded-xl px-3 py-2 text-center text-sm font-semibold text-brand-700 hover:bg-brand-50">{t('home.allCategories')}</Link>
