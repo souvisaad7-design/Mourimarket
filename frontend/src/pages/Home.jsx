@@ -89,29 +89,23 @@ function WhyCard() {
 }
 
 /** Illustration for the "post an ad" card: a phone showing a listing being published. */
-function PhoneArt() {
+/** Real photos of things people sell here, fanned like cards (static files, already cached by the category row). */
+function PromoPhotos() {
+  const cards = [
+    ['fashion', '-rotate-[10deg] -translate-x-[62%] translate-y-2'],
+    ['livestock', 'rotate-[10deg] translate-x-[62%] translate-y-2'],
+    ['vehicles', 'z-10 -translate-y-1'],
+  ];
   return (
-    <svg viewBox="0 0 200 170" className="h-40 w-full" aria-hidden="true">
-      <circle cx="100" cy="92" r="70" fill="#fff" opacity="0.08" />
-      <circle cx="100" cy="92" r="48" fill="#fff" opacity="0.08" />
-      <g transform="rotate(-8 100 90)">
-        <rect x="62" y="22" width="76" height="136" rx="14" fill="#0b2e1c" />
-        <rect x="67" y="30" width="66" height="120" rx="10" fill="#fff" />
-        <rect x="73" y="38" width="54" height="38" rx="6" fill="#d8f3e2" />
-        <path d="M80 70l12-14 9 9 7-6 13 11z" fill="#249b5e" />
-        <circle cx="113" cy="49" r="5" fill="#fbc531" />
-        <rect x="73" y="82" width="40" height="6" rx="3" fill="#cbd5e1" />
-        <rect x="73" y="93" width="28" height="7" rx="3.5" fill="#0f6a3d" />
-        <rect x="73" y="106" width="54" height="5" rx="2.5" fill="#e2e8f0" />
-        <rect x="73" y="115" width="44" height="5" rx="2.5" fill="#e2e8f0" />
-        <rect x="80" y="130" width="40" height="12" rx="6" fill="#fbc531" />
-      </g>
-      <g fill="#fbc531">
-        <path d="M30 40l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />
-        <path d="M168 120l2 5 5 1-4 3 1 5-4-2-4 2 1-5-4-3 5-1z" />
-      </g>
-      <g stroke="#fbc531" strokeWidth="3" strokeLinecap="round"><path d="M160 40l12-8M164 56l14-2M156 26l4-12" /></g>
-    </svg>
+    <div className="relative mx-auto flex h-44 w-full max-w-[16rem] items-center justify-center" aria-hidden="true">
+      {cards.map(([slug, pos]) => (
+        <img key={slug} src={`/categories/${slug}.webp`} alt="" width="256" height="256" loading="lazy" decoding="async"
+          className={`absolute h-32 w-32 rounded-2xl border-4 border-white/90 object-cover shadow-xl ${pos}`} />
+      ))}
+      <span className="absolute bottom-1 z-20 flex h-10 w-10 translate-x-10 items-center justify-center rounded-full bg-gold-400 text-brand-900 shadow-lg ring-4 ring-brand-800">
+        <Icon name="plus" className="h-5 w-5" />
+      </span>
+    </div>
   );
 }
 
@@ -120,7 +114,7 @@ function PromoCard() {
   return (
     <aside className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-b from-brand-700 to-brand-900 p-5 text-white">
       <h2 className="text-2xl font-bold leading-tight text-white">{t('home.promoTitle')}<br /><span className="text-gold-400">{t('home.promoTitle2')}</span></h2>
-      <div className="my-2 flex-1"><PhoneArt /></div>
+      <div className="my-4 flex flex-1 items-center"><PromoPhotos /></div>
       <Link to="/sell" className="btn-accent w-full rounded-full py-3"><Icon name="plus" className="h-5 w-5" />{t('home.promoCta')}</Link>
     </aside>
   );
