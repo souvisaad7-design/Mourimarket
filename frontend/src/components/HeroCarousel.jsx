@@ -97,11 +97,13 @@ function Skyline() {
   );
 }
 
+// Built-in slides share one real photo of an old Mauritanian town (static file, no storage cost).
+const HERO_PHOTO = '/hero/chinguetti.webp';
 const SLIDES = [
-  { key: 1, to: '/products', accent: null },
-  { key: 2, to: '/products?category=vehicles', accent: '🚗' },
-  { key: 3, to: '/sell', accent: '📱' },
-  { key: 4, to: '/products?deals=1', accent: '🏷️' },
+  { key: 1, to: '/products', accent: null, image: HERO_PHOTO },
+  { key: 2, to: '/products?category=vehicles', accent: '🚗', image: HERO_PHOTO },
+  { key: 3, to: '/sell', accent: '📱', image: HERO_PHOTO },
+  { key: 4, to: '/products?deals=1', accent: '🏷️', image: HERO_PHOTO },
 ];
 
 export default function HeroCarousel() {
@@ -156,10 +158,14 @@ export default function HeroCarousel() {
         {/* Text panel (first = right side in Arabic) */}
         <div key={`t-${slide.key}`} className="relative flex animate-fade-in flex-col items-start justify-center gap-1.5 overflow-hidden bg-gradient-to-bl from-brand-700 via-brand-800 to-brand-900 px-5 pb-7 pt-3.5 text-start text-white sm:gap-3 sm:px-14 sm:pb-12 sm:pt-8 md:px-16">
           {/* phones: the slide photo behind the text */}
-          {slide.image && <img src={slide.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 md:hidden" />}
+          {slide.image && <>
+            <img src={slide.image} alt="" fetchpriority="high" decoding="async" className="mm-hero-pan absolute inset-0 h-full w-full object-cover md:hidden" />
+            {/* keeps the text readable: dark on the text side, the photo shows through on the other */}
+            <span aria-hidden="true" className="absolute inset-0 from-brand-900/90 via-brand-900/55 to-transparent ltr:bg-gradient-to-r rtl:bg-gradient-to-l md:hidden" />
+          </>}
           <Skyline />
-          {slide.title && <h1 className="relative text-lg font-bold leading-snug text-white sm:text-[1.75rem] xl:text-[2rem]">{slide.title}</h1>}
-          {slide.text && <p className="relative text-[13px] leading-snug text-white/85 sm:text-lg">{slide.text}</p>}
+          {slide.title && <h1 className="relative text-lg font-bold leading-snug text-white drop-shadow-md sm:text-[1.75rem] xl:text-[2rem]">{slide.title}</h1>}
+          {slide.text && <p className="relative text-[13px] leading-snug text-white/90 drop-shadow sm:text-lg">{slide.text}</p>}
           {slide.cta && (
             <div className="relative mt-1 sm:mt-2">
               {external ? (
@@ -175,7 +181,8 @@ export default function HeroCarousel() {
         {/* Illustration (left side in Arabic) */}
         <div className="relative hidden md:block">
           <div key={`i-${slide.key}`} className="absolute inset-0 animate-fade-in">
-            {slide.image ? <img src={slide.image} alt="" className="h-full w-full object-cover" /> : <CityScene accent={slide.accent} />}
+            {slide.image ? <img src={slide.image} alt="" fetchpriority="high" decoding="async" className="mm-hero-pan h-full w-full object-cover" /> : <CityScene accent={slide.accent} />}
+            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
           </div>
           {/* gold + white curved divider between the panels */}
           <svg viewBox="0 0 60 330" preserveAspectRatio="none" className="absolute inset-y-0 start-0 h-full w-14 ltr:-scale-x-100" aria-hidden="true">

@@ -177,3 +177,11 @@
   :root:not([data-theme='light']) .mm-logo-light { display: none; }
   :root:not([data-theme='light']) .mm-logo-dark { display: block; }
 }
+
+/* Hero photo: a slow camera move from the flag down to the old gate (still for reduced motion). */
+@keyframes mm-hero-pan {
+  from { object-position: 50% 8%; transform: scale(1.08); }
+  to { object-position: 50% 78%; transform: scale(1); }
+}
+.mm-hero-pan { object-position: 50% 30%; animation: mm-hero-pan 16s ease-in-out infinite alternate; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .mm-hero-pan { animation: none; } }
