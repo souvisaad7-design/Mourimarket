@@ -293,7 +293,18 @@ export default function ProductDetail() {
 
       {product.status === 'pending' && <div className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{t('product.pendingNotice')}</div>}
       {product.status === 'rejected' && <div className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{t('product.rejectedNotice', { reason: product.rejection_reason || '—' })}</div>}
-      {product.availability === 'sold' && <div className="mb-4 rounded-xl bg-ink px-4 py-3 text-sm text-white">{t('product.soldNotice')}</div>}
+      {product.availability === 'sold' && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white">
+          <span>{user?.id === product.seller_id ? t('product.soldNoticeOwner') : t('product.soldNotice')}</span>
+          {/* The seller can put it back on sale here, without hunting for the button in the dashboard. */}
+          {user?.id === product.seller_id && (
+            <button type="button" className="btn-accent rounded-full px-4 py-2 text-xs"
+              onClick={async () => { await api(`/products/${product.id}/availability`, { method: 'PATCH', body: { availability: 'available' } }); reload(); }}>
+              {t('dashboard.markAvailable')}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">

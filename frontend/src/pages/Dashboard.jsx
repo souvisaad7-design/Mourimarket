@@ -28,6 +28,7 @@ function SoldModal({ product, onClose, onDone }) {
     <Modal open={Boolean(product)} onClose={onClose} title={t('dashboard.soldTo')}>
       <form onSubmit={submit} className="space-y-4">
         <ErrorBox error={error} />
+        <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">⚠ {t('dashboard.soldHides')}</p>
         <p className="text-sm text-slate-600">{t('dashboard.soldToHelp')}</p>
         <select className="input" value={soldToId} onChange={(e) => setSoldToId(e.target.value)}>
           <option value="">{t('dashboard.soldToNone')}</option>

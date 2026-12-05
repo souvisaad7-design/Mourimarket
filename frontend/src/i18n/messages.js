@@ -3602,6 +3602,10 @@ deepMerge(en, { health: { storageTitle: 'Free space', db: 'Database (accounts, l
 
 // v63: point to the fields that need fixing
 deepMerge(ar, { fields: { invalid: 'قيمة غير صالحة' } });
+// "تم البيع" was read as "done / publish": say plainly that it hides the listing.
+deepMerge(ar, { dashboard: { markSold: 'بِعتُه (إخفاء)', markAvailable: 'أعِده للعرض على الموقع', soldHides: 'سيُخفى الإعلان من الموقع ولن يراه المشترون. استعمله فقط بعد أن تبيع السلعة.' }, product: { soldNoticeOwner: 'حدّدت هذا الإعلان كمُباع، لذلك لا يظهر للمشترين على الموقع.' } });
+deepMerge(fr, { dashboard: { markSold: 'Vendu (masquer)', markAvailable: 'Remettre en ligne', soldHides: 'L’annonce sera masquée du site. À utiliser seulement après la vente.' }, product: { soldNoticeOwner: 'Vous avez marqué cette annonce comme vendue : elle n’apparaît plus aux acheteurs.' } });
+deepMerge(en, { dashboard: { markSold: 'Sold (hide)', markAvailable: 'Put back on the site', soldHides: 'The listing will be hidden from the site. Use this only after you have sold the item.' }, product: { soldNoticeOwner: 'You marked this listing as sold, so buyers no longer see it.' } });
 deepMerge(fr, { fields: { invalid: 'Valeur invalide' } });
 deepMerge(en, { fields: { invalid: 'Invalid value' } });
 deepMerge(ar, { common: { fixMarked: 'صحّح الحقول المعلَّمة بالأحمر أدناه.' }, form: { descLeft: 'اكتب {n} أحرف أخرى على الأقل.' } });
