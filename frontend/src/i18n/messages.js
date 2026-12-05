@@ -3600,6 +3600,11 @@ deepMerge(en, { health: { storageTitle: 'Free space', db: 'Database (accounts, l
   backups: { title: 'Backups & site health' }, admin: { backups: 'Backups & health' },
   notifications: { types: { storage_warning: 'The site’s free space is nearly full: open “Backups & site health”' } } });
 
+// v63: point to the fields that need fixing
+deepMerge(ar, { common: { fixMarked: 'صحّح الحقول المعلَّمة بالأحمر أدناه.' } });
+deepMerge(fr, { common: { fixMarked: 'Corrigez les champs marqués en rouge ci-dessous.' } });
+deepMerge(en, { common: { fixMarked: 'Fix the fields marked in red below.' } });
+
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).
 const hs = deepMerge(structuredClone(ar), {

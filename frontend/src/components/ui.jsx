@@ -133,6 +133,7 @@ export function ErrorBox({ error }) {
   return (
     <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
       {msg.startsWith('errors.') ? t('common.error') : msg}
+      {error.fields && Object.keys(error.fields).length > 0 && <span className="mt-1 block text-xs">{t('common.fixMarked')}</span>}
       {error.code === 'phone_unverified' && <> <Link to="/verify-phone" state={{ from: typeof window !== 'undefined' ? window.location.pathname : '/' }} className="font-bold underline">{t('phone.verifyNow')}</Link></>}
     </div>
   );
@@ -160,7 +161,7 @@ export function Field({ label, error, hint, children, optional }) {
       )}
       {children}
       {hint && !error && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-      {error && <span className="mt-1 block text-xs font-medium text-rose-600">{error}</span>}
+      {error && <span data-field-error className="mt-1 block text-xs font-medium text-rose-600">⚠ {error}</span>}
     </label>
   );
 }

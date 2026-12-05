@@ -144,7 +144,12 @@ export default function ProductForm({ sellerId, onCreated } = {}) {
       }
     } catch (err) {
       setError(err);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Bring the first field to fix into view (its message is under it); else the top banner.
+      requestAnimationFrame(() => {
+        const bad = document.querySelector('form [data-field-error]');
+        if (bad) bad.closest('label, section, div')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     } finally {
       setBusy(false);
     }
@@ -346,7 +351,7 @@ function LocationSection({ city, onCity, loc, setLoc, error }) {
       {status === 'denied' && <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">{t('geo.error.denied')} {t('geo.pickOnMap')}</p>}
       <MapView className="h-72" center={center} zoom={hasPin ? 15 : cityRow ? 12 : 5} picker={hasPin ? { lat: loc.lat, lng: loc.lng } : null} onPick={pick} label={t('geo.pickOnMap')} />
       <p className="text-xs text-slate-500">{hasPin ? t('geo.pinSet') : t('geo.pickOnMap')}</p>
-      {error && <p className="text-xs text-rose-600">{t('geo.outOfArea')}</p>}
+      {error && <p data-field-error className="text-xs text-rose-600">{t('geo.outOfArea')}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('geo.area')} optional>
           <input className="input" list="mm-areas" maxLength={80} value={loc.area} onChange={(e) => setLoc({ ...loc, area: e.target.value })} placeholder={known[0]?.[lang] || ''} />
