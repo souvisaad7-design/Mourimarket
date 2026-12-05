@@ -73,6 +73,15 @@ describe('Souk Chinguetti API', () => {
     const r0 = await call('/api/products', { method: 'POST', token, form: missing });
     assert.equal(r0.data.fields.images, 'image_required');
 
+    // The sell form checks these same rules before sending (ProductForm localErrors): keep the codes in sync.
+    const short = new FormData();
+    short.append('title', 'ab'); short.append('description', 'short'); short.append('price', '10');
+    short.append('city', 'nouakchott');
+    short.append('images', new Blob([PNG], { type: 'image/png' }), 'a.png');
+    const rs = await call('/api/products', { method: 'POST', token, form: short });
+    assert.equal(rs.status, 400);
+    assert.deepEqual([rs.data.fields.title, rs.data.fields.description, rs.data.fields.categoryId], ['min_3', 'min_10', 'required']);
+
     const fd = new FormData();
     for (const [k, v] of Object.entries({ title: 'سيارة اختبار فريدة', description: 'A very good test car', price: '500000', categoryId, city: 'nouakchott', condition: 'used' })) fd.append(k, v);
     fd.append('images', new Blob([PNG], { type: 'image/png' }), 'a.png');

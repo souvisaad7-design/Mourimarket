@@ -3601,9 +3601,12 @@ deepMerge(en, { health: { storageTitle: 'Free space', db: 'Database (accounts, l
   notifications: { types: { storage_warning: 'The site’s free space is nearly full: open “Backups & site health”' } } });
 
 // v63: point to the fields that need fixing
-deepMerge(ar, { common: { fixMarked: 'صحّح الحقول المعلَّمة بالأحمر أدناه.' } });
-deepMerge(fr, { common: { fixMarked: 'Corrigez les champs marqués en rouge ci-dessous.' } });
-deepMerge(en, { common: { fixMarked: 'Fix the fields marked in red below.' } });
+deepMerge(ar, { fields: { invalid: 'قيمة غير صالحة' } });
+deepMerge(fr, { fields: { invalid: 'Valeur invalide' } });
+deepMerge(en, { fields: { invalid: 'Invalid value' } });
+deepMerge(ar, { common: { fixMarked: 'صحّح الحقول المعلَّمة بالأحمر أدناه.' }, form: { descLeft: 'اكتب {n} أحرف أخرى على الأقل.' } });
+deepMerge(fr, { common: { fixMarked: 'Corrigez les champs marqués en rouge ci-dessous.' }, form: { descLeft: 'Encore {n} caractères au moins.' } });
+deepMerge(en, { common: { fixMarked: 'Fix the fields marked in red below.' }, form: { descLeft: 'Write at least {n} more characters.' } });
 
 // v47: Hassaniya (الحسانية) – Arabic with the most visible phrases in the Mauritanian dialect.
 // Everything not listed here stays in standard Arabic; the admin can refine any text (Admin → Texts).

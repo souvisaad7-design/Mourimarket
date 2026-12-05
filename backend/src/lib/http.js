@@ -14,13 +14,27 @@ export const notFound = (code = 'not_found') => new HttpError(404, code);
 export const conflict = (code) => new HttpError(409, code);
 
 /** Parse a request part against a zod schema, throwing a 400 with field errors. */
+/**
+ * Every field error sent to the browser is a short code the interface can translate
+ * (required, min_3, invalid_number…). Zod's own English sentences (e.g. when a number is
+ * missing) are turned into the closest code instead of reaching the user.
+ */
+function fieldCode(issue) {
+  if (/^[a-z0-9_]+$/.test(issue.message || '')) return issue.message;
+  const empty = issue.input === undefined || issue.input === null || issue.input === '' || Number.isNaN(issue.input);
+  if (issue.code === 'invalid_type') return empty ? 'required' : issue.expected === 'number' ? 'invalid_number' : 'invalid';
+  if (issue.code === 'too_small') return empty ? 'required' : 'invalid';
+  if (issue.code === 'too_big') return 'too_long';
+  return 'invalid';
+}
+
 export function parse(schema, data) {
   const result = schema.safeParse(data);
   if (!result.success) {
     const fields = {};
     for (const issue of result.error.issues) {
       const key = issue.path.join('.') || '_';
-      if (!fields[key]) fields[key] = issue.message;
+      if (!fields[key]) fields[key] = fieldCode(issue);
     }
     throw badRequest('validation_error', fields);
   }

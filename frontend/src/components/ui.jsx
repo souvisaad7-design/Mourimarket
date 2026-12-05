@@ -128,6 +128,15 @@ export function EmptyState({ icon = 'grid', title, children }) {
 
 export function ErrorBox({ error }) {
   const { t } = useI18n();
+  // On every form: when some fields are wrong, bring the first one into view (its message sits under it).
+  useEffect(() => {
+    if (!error?.fields || !Object.keys(error.fields).length) return;
+    const id = requestAnimationFrame(() => {
+      const bad = document.querySelector('[data-field-error]');
+      bad?.closest('label, section, div')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [error]);
   if (!error) return null;
   const msg = t(`errors.${error.code}`);
   return (

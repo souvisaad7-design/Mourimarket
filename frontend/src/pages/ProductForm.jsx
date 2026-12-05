@@ -116,8 +116,23 @@ export default function ProductForm({ sellerId, onCreated } = {}) {
     });
   };
 
+  // Same rules as the server, checked before sending so nobody gets a vague error.
+  const descLen = form.description.trim().length;
+  const localErrors = () => {
+    const f = {};
+    if (existing.length - removeIds.length + ready.length === 0) f.images = 'image_required';
+    if (form.title.trim().length < 3) f.title = 'min_3';
+    if (!form.categoryId) f.categoryId = 'required';
+    if (String(form.price).trim() === '' || !(Number(form.price) >= 0)) f.price = 'required';
+    if (!form.city) f.city = 'required';
+    if (descLen < 10) f.description = 'min_10';
+    return f;
+  };
+
   const submit = async (e) => {
     e.preventDefault();
+    const missing = localErrors();
+    if (Object.keys(missing).length) { setError({ code: 'validation_error', fields: missing }); return; }
     setBusy(true);
     setError(null);
     try {
@@ -144,12 +159,7 @@ export default function ProductForm({ sellerId, onCreated } = {}) {
       }
     } catch (err) {
       setError(err);
-      // Bring the first field to fix into view (its message is under it); else the top banner.
-      requestAnimationFrame(() => {
-        const bad = document.querySelector('form [data-field-error]');
-        if (bad) bad.closest('label, section, div')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      if (!err?.fields) window.scrollTo({ top: 0, behavior: 'smooth' }); // field errors: ErrorBox scrolls to the field
     } finally {
       setBusy(false);
     }
@@ -290,7 +300,7 @@ export default function ProductForm({ sellerId, onCreated } = {}) {
           <AttributeFields categorySlug={categories.find((c) => String(c.id) === String(form.categoryId))?.slug} value={attrs} onChange={setAttrs} fieldError={fieldError} />
           <VideoField value={videoUrl} onChange={setVideoUrl} />
           <VoiceField value={voice} onChange={setVoice} />
-          <Field label={t('form.description')} error={fieldError('description')}>
+          <Field label={t('form.description')} error={fieldError('description')} hint={descLen < 10 ? t('form.descLeft', { n: 10 - descLen }) : null}>
             <textarea className="input" rows={6} maxLength={5000} placeholder={t('form.descriptionPh')} value={form.description} onChange={set('description')} required />
           </Field>
         </section>
